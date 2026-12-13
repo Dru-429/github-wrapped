@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     "Dhruv Sahoo",
     "Spotify Style GitHub Wrapped"
   ],
-  authors: [{ name: "Dhruv Sahoo", url: "https://www.dhruvsahoo.me/" }],
+  authors: [{ name: "Dhruv Sahoo", url: "https://www.dhruvx.studio/" }],
   creator: "Dhruv Sahoo",
   openGraph: {
     title: "GitHub Wrapped 2025",
@@ -104,7 +104,7 @@ const jsonLd = {
   author: {
     "@type": "Person",
     name: "Dhruv Sahoo",
-    url: "https://www.dhruvsahoo.me/",
+    url: "https://www.dhruvx.studio/",
     sameAs: [
       "https://x.com/10xdhruv",
       "https://www.linkedin.com/in/dhruvsahoo/",
