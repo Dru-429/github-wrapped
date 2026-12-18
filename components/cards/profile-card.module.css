@@ -93,11 +93,11 @@
 }
 
 .metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2cqw;
+  display: flex;
+  justify-content: space-between;
   margin: 3.3cqw 0 1.3cqw;
   padding-top: 2.6cqw;
+  padding-right: 2px;
   border-top: max(1px, 0.4cqw) solid #dcdbe1;
   font-family: var(--font-bebas), "Bebas Neue", ui-sans-serif, sans-serif;
   font-size: clamp(0.7rem, 5.5cqw, 1.375rem);
@@ -117,18 +117,31 @@
 }
 
 .strip {
+  --notch-bg: #212126;
+  --notch-radius: 34px;                 /* try 20–40px to taste */
+  --notch-border: rgba(255, 255, 255, 0.16);
+
   position: relative;
-  background: linear-gradient(180deg, #ba9bf4, #c6baf2 39%, #bccce7 56%, #ffe081 81%, #ffd66d);
-  color: #15101d;
+  color: #19181f;
 }
 
 .strip::before {
-  position: absolute;
-  inset: 43% auto 0 -1px;
-  width: calc(22% + 1px);
-  border-top-right-radius: 100% 9cqw;
-  background: #141318;
   content: "";
+  position: absolute;
+  inset: 47% auto 0 -1px;
+  width: calc(32% + 1px);
+  box-sizing: border-box;
+
+  background: var(--notch-bg);
+
+  /* circular corner instead of the stretched ellipse */
+  border-top-right-radius: var(--notch-radius);
+
+  /* thin border that follows the curve */
+  border-top: 1px solid var(--notch-border);
+  border-right: 1px solid var(--notch-border);
+
+  pointer-events: none;
 }
 
 .logo {
@@ -153,7 +166,6 @@
   transform: translate(-50%, -50%) rotate(90deg);
   font-family: var(--font-bebas), "Bebas Neue", ui-sans-serif, sans-serif;
   font-size: clamp(0.875rem, 7.6cqw, 1.9rem);
-  font-weight: 700;
   font-style: italic;
   line-height: 1;
   letter-spacing: 0.035em;

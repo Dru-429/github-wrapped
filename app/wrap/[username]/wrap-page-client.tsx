@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize } from "lucide-react"
-import { ProfileCard } from "@/components/cards/profile-card"
+import { getRandomProfileStripGradient, ProfileCard } from "@/components/cards/profile-card"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
 import { StatsCard } from "@/components/cards/stats-card"
@@ -31,7 +31,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
     Number.isInteger(initialCard) && initialCard >= 1 && initialCard <= totalCards ? initialCard - 1 : 0,
   )
   const [isViewerOpen, setIsViewerOpen] = useState(false)
-  const [data, setData] = useState<GitHubData | null>(null)
+  const [wrapped, setWrapped] = useState<{ data: GitHubData; profileStripGradient: string } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -70,7 +70,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
       }
 
       const data = await response.json()
-      setData(data)
+      setWrapped({ data, profileStripGradient: getRandomProfileStripGradient() })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong")
     } finally {
@@ -109,11 +109,13 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
   }
 
   const renderCard = () => {
-    if (!data) return null
+    if (!wrapped) return null
+
+    const { data, profileStripGradient } = wrapped
 
     switch (currentCard) {
       case 0:
-        return <ProfileCard data={data} />
+        return <ProfileCard data={data} stripGradient={profileStripGradient} />
       case 1:
         return <LOCCard data={data} />
       case 2:
@@ -175,7 +177,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
           </div>
         )}
 
-        {!isLoading && !error && data && (
+        {!isLoading && !error && wrapped && (
           <div className=' w-full mx-auto '>
             <div className="boxy bg-cream p-6 md:p-10 w-full mx-auto my-4 md:my-8 flex flex-col lg:flex-row gap-10 items-stretch">
               {/* Left side: Controls (35%) */}
