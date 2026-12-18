@@ -10,6 +10,7 @@ import { ActivityCard } from "@/components/cards/activity-card"
 import { TimelineCard } from "@/components/cards/timeline-card"
 import { ThanksCard } from "@/components/cards/thanks-card"
 import { useRouter } from "next/navigation"
+import { WRAPPED_YEAR } from "@/lib/constants"
 import type { GitHubData } from "@/lib/types"
 import { LOCCard } from "@/components/cards/loc"
 import { CommitRaceCard } from "@/components/cards/commit-race-card"
@@ -87,7 +88,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
 
   const handleShare = (platform: "twitter" | "linkedin" | "copy") => {
     const url = window.location.href
-    const text = `Check out my GitHub Wrap 2025! 🎉`
+    const text = `Check out my GitHub Wrap ${WRAPPED_YEAR}! 🎉`
 
     switch (platform) {
       case "twitter":

@@ -1,10 +1,11 @@
 "use client"
 
-import { LANGUAGE_COLORS } from "@/lib/constants"
+import { LANGUAGE_COLORS, WRAPPED_YEAR } from "@/lib/constants"
 import type { GitHubData } from "@/lib/types"
 
 export function TopLanguagesCard({ data }: { data: GitHubData }) {
   const { stats } = data
+  const languages = stats.topLanguages ?? []
 
   return (
     <div className="flex items-center justify-center w-full h-full min-h-[600px] p-1 md:p-4 bg-[#1A1A1A] rounded-3xl">
@@ -22,7 +23,8 @@ export function TopLanguagesCard({ data }: { data: GitHubData }) {
 
           {/* Languages list */}
           <div className="relative z-300 flex-1 flex flex-col gap-6 px-2 mt-10">
-            {(stats.topLanguages || []).slice(0, 3).map((lang, index) => {
+            {languages.length === 0 && <p className="text-center text-sm text-zinc-700">No languages recorded for {WRAPPED_YEAR} repository commits.</p>}
+            {languages.slice(0, 3).map((lang, index) => {
               const color = LANGUAGE_COLORS[lang.name] ?? '#F94A36'
               return (
                 <div key={lang.name} className="flex flex-col gap-2">

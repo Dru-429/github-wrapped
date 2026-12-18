@@ -1,0 +1,23 @@
+import type { ReactNode } from "react"
+import { Github } from "lucide-react"
+import styles from "./highlight-card.module.css"
+
+type HighlightCardProps = {
+  mode: "numberhighlight_1" | "numberhighlight_2" | "sentencehighlight_2" | "sentencehighlight_4"
+  children: ReactNode
+}
+
+export function HighlightCard({ mode, children }: HighlightCardProps) {
+  return (
+    <article className={styles.card} data-mode={mode}>
+      <div className={styles.light} aria-hidden="true" />
+      <div className={styles.grain} aria-hidden="true" />
+      <div className={styles.content}>{children}</div>
+
+      <footer className={styles.footer}>
+        <Github size={16} aria-hidden="true" />
+        <span>GitHub Wrapped</span>
+      </footer>
+    </article>
+  )
+}

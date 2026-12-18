@@ -1,6 +1,7 @@
 "use client"
 
 import type { GitHubData } from "@/lib/types"
+import { WRAPPED_YEAR } from "@/lib/constants"
 
 type Quarter = { label: string; season: string; commits: number }
 
@@ -100,7 +101,7 @@ export function TimelineCard({ data }: { data: GitHubData }) {
         {/* Card content */}
         <div className="relative z-10 px-4 py-8">
           <div className="text-center">
-            <h2 className="text-2xl font-bold text-[#1A1A1A] font-montserrat">2025 Journey</h2>
+            <h2 className="text-2xl font-bold text-[#1A1A1A] font-montserrat">{WRAPPED_YEAR} Journey</h2>
           </div>
 
           {/* quarter breakdown */}

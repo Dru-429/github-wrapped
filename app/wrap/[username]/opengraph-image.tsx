@@ -1,9 +1,10 @@
 import { ImageResponse } from 'next/og';
+import { WRAPPED_YEAR } from '@/lib/constants';
 import { OgWrapUser } from '@/lib/OgImages';
 import { fetchGitHubData } from '@/lib/github';
 
 export const runtime = 'edge';
-export const alt = 'GitHub Wrapped 2025 — Year in Code';
+export const alt = `GitHub Wrapped ${WRAPPED_YEAR} — Year in Code`;
 export const size = {
   width: 1200,
   height: 630,

@@ -1,0 +1,195 @@
+.card {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 9 / 14;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-3xl);
+  background: #121214;
+  color: #f3f3f1;
+}
+
+.card[data-mode="numberhighlight_1"] {
+  --accent: #c3e966;
+}
+
+.card[data-mode="numberhighlight_2"] {
+  --accent: #a9a0f5;
+}
+
+.card[data-mode="sentencehighlight_2"] {
+  --accent: #f29293;
+}
+
+.card[data-mode="sentencehighlight_4"] {
+  --accent: #a5a1ee;
+}
+
+.light,
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The commit total sits inside mirrored rings with a soft dark center. */
+[data-mode="numberhighlight_1"] .light {
+  background:
+    radial-gradient(ellipse 72% 35% at 50% 50%,
+      transparent 69%, #241846 77%, #4950a3 85%, #688391 91%, transparent 100%),
+    radial-gradient(ellipse 87% 46% at 50% 50%,
+      transparent 66%, #332159 72%, #59466f 76%, #528d90 82%, #385c56 86%, #302849 92%, transparent 100%),
+    radial-gradient(ellipse 80% 31% at 50% 5%, #212644, transparent 100%),
+    radial-gradient(ellipse 80% 31% at 50% 95%, #212644, transparent 100%);
+}
+
+/* The LOC card keeps its center open, with two ribbons bleeding off the edges. */
+[data-mode="numberhighlight_2"] .light {
+  background:
+    radial-gradient(ellipse 93% 50% at 113% -13%,
+      transparent 61%, #20183d 67%, #46357b 74%, #5752b2 80%, #5c93ad 84%, #605483 88%, #8d5275 91%, transparent 100%),
+    radial-gradient(ellipse 112% 49% at -19% 114%,
+      transparent 59%, #261837 67%, #77516f 75%, #9c5f77 79%, #5e4597 85%, #37537e 91%, transparent 100%),
+    radial-gradient(ellipse 53% 34% at 100% 0%, #233056, transparent 100%),
+    radial-gradient(ellipse 55% 29% at 0% 100%, #342140, transparent 100%);
+}
+
+[data-mode="sentencehighlight_2"] .light {
+  --ribbon: #2971a4 48%, #3f93cf 62%, #2d75a9 67%, #418366 70%, #ab6649 73%,
+    #6d3840 76%, #247592 79%, #55c8ee 83%, #82dcf2 86%, #52c1dc 89%, #479e76 91%,
+    #b46b47 93%, #813d39 96%, transparent 100%;
+}
+
+/* Offset the layers so the gradients' centers stay inside their own boxes for PNG capture. */
+[data-mode="sentencehighlight_2"] .light::before,
+[data-mode="sentencehighlight_2"] .light::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+[data-mode="sentencehighlight_2"] .light::before {
+  top: -53%;
+  left: 0;
+  background: radial-gradient(ellipse 118% 50% at 18% 30%, var(--ribbon));
+}
+
+[data-mode="sentencehighlight_2"] .light::after {
+  top: 48%;
+  left: 30%;
+  background: radial-gradient(ellipse 98% 73% at 97% 80%, var(--ribbon));
+}
+
+[data-mode="sentencehighlight_4"] .light {
+  background:
+    radial-gradient(ellipse 66% 42% at 104% 102%, #54367b, #2d204a 43%, transparent 100%),
+    radial-gradient(ellipse 86% 34% at 110% 108%, #292747, transparent 100%);
+}
+
+.grain {
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.content {
+  position: relative;
+  width: 86%;
+  text-align: center;
+}
+
+.statement {
+  color: var(--accent);
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+  font-size: clamp(1.375rem, 9.25cqw, 2.3125rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.statement strong {
+  font-size: 1.14em;
+  font-weight: 800;
+}
+
+[data-mode="sentencehighlight_2"] .content {
+  top: -10cqw;
+}
+
+[data-mode="sentencehighlight_2"] .statement {
+  font-size: clamp(1.125rem, 8.3cqw, 2.125rem);
+  font-weight: 700;
+}
+
+.eyebrow {
+  margin-bottom: 3cqw;
+  color: var(--accent);
+  font-size: clamp(0.6875rem, 3.5cqw, 0.875rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.metric {
+  display: grid;
+  justify-items: center;
+  gap: 3cqw;
+  color: var(--accent);
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+}
+
+.value {
+  font-size: min(34cqw, calc(132cqw / var(--value-length)));
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.unit {
+  font-size: clamp(1rem, 7cqw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.description {
+  max-width: 29ch;
+  margin: 4cqw auto 0;
+  color: #e4e0ec;
+  font-size: clamp(0.6875rem, 3.8cqw, 0.9375rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+[data-mode="sentencehighlight_2"] .description {
+  color: #e79b9a;
+  font-weight: 500;
+}
+
+[data-mode="sentencehighlight_4"] .description {
+  color: #a5a1d2;
+  font-weight: 600;
+}
+
+.footer {
+  position: absolute;
+  inset-inline: 7%;
+  bottom: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  color: #e4e0ec;
+  font-size: clamp(0.625rem, 3cqw, 0.75rem);
+  font-weight: 600;
+}

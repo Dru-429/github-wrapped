@@ -5,6 +5,7 @@ import { ArrowRight, Sparkles, Stars } from "lucide-react";
 import { useRouter } from "next/navigation";
 import DevCounts, { bumpCount } from "@/components/ui/DevCounts";
 import Navbar from "@/components/landing_ui/Navbar";
+import { WRAPPED_YEAR } from "@/lib/constants";
 import { useState } from "react";
 
 function parseUsername(raw: string): string {
@@ -59,7 +60,7 @@ export default function WrapperPage() {
               className="boxy-sm inline-flex items-center gap-2 bg-[var(--lime)] px-3 py-1.5 text-xs font-bold uppercase tracking-widest"
             >
               <Stars className="h-3.5 w-3.5" />
-              <span>2025 spotify edition &gt; live</span>
+              <span>{WRAPPED_YEAR} spotify edition &gt; live</span>
             </motion.div>
 
             <DevCounts text="devs flexed" />

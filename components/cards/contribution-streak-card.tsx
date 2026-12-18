@@ -2,6 +2,7 @@
 
 import { Trophy, Zap } from "lucide-react"
 import type { GitHubData } from "@/lib/types"
+import { WRAPPED_YEAR } from "@/lib/constants"
 
 export function ContributionStreakCard({ data }: { data: GitHubData }) {
   const { stats } = data
@@ -9,7 +10,7 @@ export function ContributionStreakCard({ data }: { data: GitHubData }) {
   return (
     <div className="w-full h-full bg-card border border-border rounded-3xl p-8 md:p-12 flex flex-col items-center justify-center text-center space-y-8 shadow-lg rounded-3xl" >
       <div className="space-y-2">
-        <p className="text-3xl">🔥 Your 2025</p>
+        <p className="text-3xl">🔥 Your {WRAPPED_YEAR}</p>
       </div>
 
       <div className="space-y-2">
@@ -51,7 +52,7 @@ export function ContributionStreakCard({ data }: { data: GitHubData }) {
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">Jan 1 → Dec 31, 2025</p>
+      <p className="text-sm text-muted-foreground">Jan 1 → Dec 31, {WRAPPED_YEAR}</p>
     </div>
   )
 }

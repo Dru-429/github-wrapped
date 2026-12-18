@@ -1,12 +1,12 @@
 "use client"
 
 import type { GitHubData } from "@/lib/types"
+import { WRAPPED_YEAR } from "@/lib/constants"
 import Image from "next/image"
 
 export function ProfileCard({ data }: { data: GitHubData }) {
   const { user } = data
 
-  const year = "2025"
   console.log(data)
 
   return (
@@ -15,13 +15,13 @@ export function ProfileCard({ data }: { data: GitHubData }) {
 
         <div className="absolute top-2 w-full flex flex-col items-center justify-center pointer-events-none z-0 ">
           <span className="text-[160px] leading-[0.8] text-[#F94A36] [-webkit-text-stroke:0.5px_black] bebas-neue-regular font-semibold italic tracking-widest">
-            {year}
+            {WRAPPED_YEAR}
           </span>
           <span className="text-[160px] leading-[0.8] text-[#f9493694] bebas-neue-regular font-semibold italic tracking-[0.95rem]">
-            {year}
+            {WRAPPED_YEAR}
           </span>
           <span className="text-[150px] leading-[0.8] text-[#f9493625] bebas-neue-regular font-semibold italic tracking-[0.6rem]">
-            {year}
+            {WRAPPED_YEAR}
           </span>
         </div>
 

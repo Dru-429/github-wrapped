@@ -1,6 +1,7 @@
 "use client"
 
 import type { GitHubData } from "@/lib/types"
+import { WRAPPED_YEAR } from "@/lib/constants"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
 export function ResultCard({ data }: { data: GitHubData }) {
@@ -19,10 +20,10 @@ export function ResultCard({ data }: { data: GitHubData }) {
       {/* Card Container */}
       <div className="relative w-full h-[600px] max-w-[420px] aspect-[9/14] bg-[#121212] text-[#F3F3F1] overflow-hidden flex flex-col p-6 rounded-3xl shadow-2xl border-[3px] border-black">
 
-        {/*2025*/}
+        {/* Edition year */}
         <div className="absolute -left-1 -top-88 bottom-0 w-20 flex items-center justify-center pointer-events-none z-0">
           <div className="-rotate-90 text-[100px] font-black font-bebas text-[#9df04ad7] tracking-wider opacity-100 flex items-center gap-4">
-            <span>2025</span>
+            <span>{WRAPPED_YEAR}</span>
             {/* Scribble line over the year as seen in image_30f759.jpg */}
             <svg className="absolute w-full h-full scale-150 overflow-visible opacity-60">
               <path d="M -20 50 Q 50 -20 150 50 T 300 50" fill="none" stroke="white" strokeWidth="2" />

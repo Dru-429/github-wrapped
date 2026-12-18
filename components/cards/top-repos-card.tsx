@@ -1,6 +1,7 @@
 "use client"
 
 import { Star } from "lucide-react"
+import { WRAPPED_YEAR } from "@/lib/constants"
 import type { GitHubData } from "@/lib/types"
 
 export function TopReposCard({ data }: { data: GitHubData }) {
@@ -56,6 +57,7 @@ export function TopReposCard({ data }: { data: GitHubData }) {
 
         {/* --- Repos list --- */}
         <div className="relative z-10 w-[90%] flex flex-col gap-3 px-4 mt-4 overflow-hidden">
+          {repos.length === 0 && <p className="text-center text-sm text-zinc-700">No repository commits in {WRAPPED_YEAR}.</p>}
           {repos.slice(0, 5).map((repo, index) => {
             return (
               <div key={repo.name} className="flex items-center justify-between py-2 pb-1 border-b-2 border-[#1A1A1A]/50">
