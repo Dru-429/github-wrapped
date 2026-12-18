@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize } from "lucide-react"
-import { getRandomProfileStripGradient, ProfileCard } from "@/components/cards/profile-card"
+import { getRandomProfileCardPalette, ProfileCard, type ProfileCardPalette } from "@/components/cards/profile-card"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
 import { StatsCard } from "@/components/cards/stats-card"
@@ -31,7 +31,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
     Number.isInteger(initialCard) && initialCard >= 1 && initialCard <= totalCards ? initialCard - 1 : 0,
   )
   const [isViewerOpen, setIsViewerOpen] = useState(false)
-  const [wrapped, setWrapped] = useState<{ data: GitHubData; profileStripGradient: string } | null>(null)
+  const [wrapped, setWrapped] = useState<{ data: GitHubData; profilePalette: ProfileCardPalette } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -70,7 +70,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
       }
 
       const data = await response.json()
-      setWrapped({ data, profileStripGradient: getRandomProfileStripGradient() })
+      setWrapped({ data, profilePalette: getRandomProfileCardPalette() })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong")
     } finally {
@@ -111,11 +111,11 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
   const renderCard = () => {
     if (!wrapped) return null
 
-    const { data, profileStripGradient } = wrapped
+    const { data, profilePalette } = wrapped
 
     switch (currentCard) {
       case 0:
-        return <ProfileCard data={data} stripGradient={profileStripGradient} />
+        return <ProfileCard data={data} palette={profilePalette} />
       case 1:
         return <LOCCard data={data} />
       case 2:
