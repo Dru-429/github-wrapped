@@ -1,9 +1,12 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { WrapPageClient } from "./wrap-page-client"
 
 type Props = {
   params: Promise<{ username: string }>
+  searchParams: Promise<{ card?: string | string[] }>
 }
+
+export const viewport: Viewport = { viewportFit: "cover" }
 
 const baseUrl = "https://githubrapped.vercel.app";
 
@@ -56,8 +59,8 @@ export async function generateMetadata({
 }
 
 
-export default async function WrapPage({ params }: Props) {
-  const { username } = await params
+export default async function WrapPage({ params, searchParams }: Props) {
+  const [{ username }, { card }] = await Promise.all([params, searchParams])
 
-  return <WrapPageClient username={username} />
+  return <WrapPageClient username={username} initialCard={typeof card === "string" ? Number(card) : 1} />
 }

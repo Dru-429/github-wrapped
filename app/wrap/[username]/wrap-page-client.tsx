@@ -1,8 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check } from "lucide-react"
-import html2canvas from 'html2canvas-pro';
+import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize } from "lucide-react"
 import { ProfileCard } from "@/components/cards/profile-card"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
@@ -20,10 +19,17 @@ import ResultCard from "@/components/cards/Result"
 import { motion } from 'framer-motion'
 import Image from "next/image"
 import Footer from "@/components/landing_ui/Footer";
+import { WrappedCardViewer } from "./wrapped-card-viewer"
+import { downloadWrappedCard } from "./wrapped-card-export"
+import styles from "./wrapped-card-viewer.module.css"
 
-export function WrapPageClient({ username }: { username: string }) {
-  const router = useRouter()
-  const [currentCard, setCurrentCard] = useState(0)
+const totalCards = 12
+
+export function WrapPageClient({ username, initialCard }: { username: string; initialCard: number }) {
+  const [currentCard, setCurrentCard] = useState(
+    Number.isInteger(initialCard) && initialCard >= 1 && initialCard <= totalCards ? initialCard - 1 : 0,
+  )
+  const [isViewerOpen, setIsViewerOpen] = useState(false)
   const [data, setData] = useState<GitHubData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -36,29 +42,13 @@ export function WrapPageClient({ username }: { username: string }) {
     if (!cardRef.current) return
     setIsDownloading(true)
     try {
-      const canvas = await html2canvas(cardRef.current, { backgroundColor: null, useCORS: true, scale: 2 })
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          setIsDownloading(false)
-          return
-        }
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement("a")
-        link.href = url
-        link.download = `github-wrapped-card-${currentCard + 1}.png`
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        URL.revokeObjectURL(url)
-        setIsDownloading(false)
-      }, "image/png")
+      await downloadWrappedCard(cardRef.current, currentCard + 1)
     } catch (err) {
       console.error("Download error:", err)
+    } finally {
       setIsDownloading(false)
     }
   }
-
-  const totalCards = 12
 
   useEffect(() => {
     fetchGitHubData()
@@ -152,7 +142,7 @@ export function WrapPageClient({ username }: { username: string }) {
 
 
   return (
-    <div className='bg-grid min-h-screen bg-background pb-20'>
+    <div className={`bg-grid min-h-screen bg-background pb-20 ${styles.page}`}>
       {/* Navbar */}
       <Navbar />
 
@@ -280,6 +270,18 @@ export function WrapPageClient({ username }: { username: string }) {
                 <div className='w-full max-w-md flex items-center justify-center relative z-10' ref={cardRef}>
                   {renderCard()}
                 </div>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true })
+                    setIsViewerOpen(true)
+                  }}
+                  className={`boxy-sm bg-cream text-ink ${styles.openViewer}`}
+                  aria-label="Open card fullscreen"
+                >
+                  <Maximize size={19} aria-hidden="true" />
+                  Fullscreen
+                </button>
               </div>
             </div>
 
@@ -288,6 +290,16 @@ export function WrapPageClient({ username }: { username: string }) {
           </div>
         )}
       </main>
+      {isViewerOpen && (
+        <WrappedCardViewer
+          currentCard={currentCard}
+          totalCards={totalCards}
+          onNavigate={setCurrentCard}
+          onClose={() => setIsViewerOpen(false)}
+        >
+          {renderCard()}
+        </WrappedCardViewer>
+      )}
     </div>
   )
 }
