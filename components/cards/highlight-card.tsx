@@ -4,12 +4,13 @@ import styles from "./highlight-card.module.css"
 
 type HighlightCardProps = {
   mode: "numberhighlight_1" | "numberhighlight_2" | "numberhighlight_4" | "sentencehighlight_1" | "sentencehighlight_2" | "sentencehighlight_4" | "rankedlist_2" | "rankedlist_4"
+  className?: string
   children: ReactNode
 }
 
-export function HighlightCard({ mode, children }: HighlightCardProps) {
+export function HighlightCard({ mode, className, children }: HighlightCardProps) {
   return (
-    <article className={styles.card} data-mode={mode}>
+    <article className={className ? `${styles.card} ${className}` : styles.card} data-mode={mode}>
       <div className={styles.light} aria-hidden="true" />
       <div className={styles.grain} aria-hidden="true" />
       <div className={styles.content}>{children}</div>

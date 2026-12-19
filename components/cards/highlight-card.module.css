@@ -38,15 +38,15 @@
   pointer-events: none;
 }
 
-/* The commit total sits inside mirrored rings with a soft dark center. */
+/* Mirrored rings leave a dark center for the main visual. */
 [data-mode="numberhighlight_1"] .light {
-  background:
+  background: var(--number-highlight-glow,
     radial-gradient(ellipse 72% 35% at 50% 50%,
       transparent 69%, #241846 77%, #4950a3 85%, #688391 91%, transparent 100%),
     radial-gradient(ellipse 87% 46% at 50% 50%,
       transparent 66%, #332159 72%, #59466f 76%, #528d90 82%, #385c56 86%, #302849 92%, transparent 100%),
     radial-gradient(ellipse 80% 31% at 50% 5%, #212644, transparent 100%),
-    radial-gradient(ellipse 80% 31% at 50% 95%, #212644, transparent 100%);
+    radial-gradient(ellipse 80% 31% at 50% 95%, #212644, transparent 100%));
 }
 
 /* The LOC card keeps its center open, with two ribbons bleeding off the edges. */
