@@ -1,0 +1,147 @@
+.heading,
+.ranks {
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+  color: #c7baf5;
+}
+
+.heading {
+  font-size: clamp(1rem, 6.5cqw, 1.625rem);
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.collage {
+  position: relative;
+  height: 62cqw;
+  margin: 3.5cqw 0 6cqw;
+}
+
+.cover {
+  position: absolute;
+  display: grid;
+  width: 32cqw;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #ffffff70;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 16% 12%, #ffffff45, transparent 58%),
+    linear-gradient(140deg, transparent 48%, #090d2370),
+    var(--cover-color);
+  color: #fff;
+  box-shadow: 0 1.5cqw 3cqw #060611a0;
+}
+
+.cover:nth-child(1) {
+  top: 4%;
+  left: 8%;
+  width: 35cqw;
+  transform: rotate(-10deg);
+}
+
+.cover:nth-child(2) {
+  top: 11%;
+  right: 13%;
+  width: 34cqw;
+  transform: rotate(9deg);
+}
+
+.cover:nth-child(3) {
+  bottom: 3%;
+  left: 17%;
+  transform: rotate(-6deg);
+}
+
+.cover:nth-child(4) {
+  right: 5%;
+  bottom: 1%;
+  transform: rotate(8deg);
+}
+
+.collage[data-count="1"] .cover {
+  top: 10%;
+  left: 24%;
+  width: 45cqw;
+}
+
+.collage[data-count="2"] .cover:nth-child(2) {
+  top: 30%;
+  right: 8%;
+  width: 37cqw;
+}
+
+.collage[data-count="3"] .cover:nth-child(3) {
+  left: 36%;
+}
+
+.coverIcon {
+  width: 53%;
+  height: 53%;
+  filter: drop-shadow(0 0.35cqw 0.35cqw #10101b75);
+}
+
+.collage:is([data-count="3"], [data-count="4"]) .cover:nth-child(-n + 2) .coverIcon {
+  width: 45%;
+  height: 45%;
+  align-self: start;
+  margin-top: 10%;
+}
+
+.cover[data-monogram] .coverIcon {
+  position: absolute;
+  bottom: 4%;
+  left: 7%;
+  width: 51%;
+  height: 51%;
+  opacity: 0.2;
+  filter: none;
+}
+
+.cover[data-ink="dark"] {
+  color: #1d1a12;
+}
+
+.monogram {
+  position: absolute;
+  top: 14%;
+  inset-inline: 10%;
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+  font-size: clamp(1.35rem, 12cqw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  text-align: center;
+}
+
+.ranks {
+  display: grid;
+  gap: 2.8cqw;
+  font-size: clamp(0.825rem, 5.2cqw, 1.3rem);
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: left;
+  letter-spacing: -0.025em;
+}
+
+.ranks li {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2cqw;
+  overflow-wrap: anywhere;
+}
+
+.rank {
+  color: #a6a0c2;
+  font-size: 0.76em;
+  font-weight: 600;
+}
+
+.empty {
+  margin-top: 42cqw;
+  color: #e4e0ec;
+  font-size: clamp(0.75rem, 4cqw, 1rem);
+  text-wrap: balance;
+}

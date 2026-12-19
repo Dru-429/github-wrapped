@@ -14,7 +14,8 @@
   color: #f3f3f1;
 }
 
-.card[data-mode="numberhighlight_1"] {
+.card[data-mode="numberhighlight_1"],
+.card[data-mode="sentencehighlight_1"] {
   --accent: #c3e966;
 }
 
@@ -59,6 +60,55 @@
     radial-gradient(ellipse 55% 29% at 0% 100%, #342140, transparent 100%);
 }
 
+[data-mode="numberhighlight_4"] .light {
+  background:
+    radial-gradient(circle at 100% 0%, #48346f99, transparent 36%),
+    radial-gradient(circle at 0% 100%, #334c3899, transparent 36%);
+}
+
+[data-mode="numberhighlight_4"] .light::before,
+[data-mode="numberhighlight_4"] .light::after {
+  content: "";
+  position: absolute;
+  aspect-ratio: 1;
+}
+
+[data-mode="numberhighlight_4"] .light::before {
+  top: calc(-13% - 79cqw);
+  left: calc(107% - 79cqw);
+  width: 158%;
+  transform: scaleY(0.7);
+  background: radial-gradient(circle closest-side, #39285b 48%, #2e3569 66%, #5c67a0 77%,
+    #987cb8 85%, #684984 91%, #3a284e8f 96%, transparent 100%);
+}
+
+[data-mode="numberhighlight_4"] .light::after {
+  top: calc(117% - 78cqw);
+  left: calc(-11% - 78cqw);
+  width: 156%;
+  transform: scaleY(0.72);
+  background: radial-gradient(circle closest-side, #314746 50%, #406a63 69%, #6a984e 79%,
+    #a6a264 85%, #546743 91%, #2f493d8f 96%, transparent 100%);
+}
+
+[data-mode="sentencehighlight_1"] .light {
+  background:
+    url("/assets/stats-arch-glow.svg") center / 100% 100% no-repeat,
+    radial-gradient(circle at 8% 0%, #395f707a, transparent 28%),
+    radial-gradient(circle at 100% 2%, #68434662, transparent 30%),
+    radial-gradient(circle at 0% 100%, #5b3b7c7a, transparent 28%),
+    radial-gradient(circle at 89% 95%, #344c2b7a, transparent 34%);
+}
+
+[data-mode="sentencehighlight_1"] .light::after {
+  content: "";
+  position: absolute;
+  inset: 15% 12%;
+  border: max(1px, 0.38cqw) solid #8697ff;
+  border-radius: 999px;
+  background: #101013;
+}
+
 [data-mode="sentencehighlight_2"] .light {
   --ribbon: #2971a4 48%, #3f93cf 62%, #2d75a9 67%, #418366 70%, #ab6649 73%,
     #6d3840 76%, #247592 79%, #55c8ee 83%, #82dcf2 86%, #52c1dc 89%, #479e76 91%,
@@ -94,6 +144,54 @@
     radial-gradient(ellipse 86% 34% at 110% 108%, #292747, transparent 100%);
 }
 
+[data-mode="rankedlist_2"] .light {
+  background:
+    radial-gradient(circle at 6% 8%, #a349493f, transparent 35%),
+    radial-gradient(circle at 96% 100%, #312e7855, transparent 36%);
+}
+
+[data-mode="rankedlist_2"] .light::before,
+[data-mode="rankedlist_2"] .light::after {
+  content: "";
+  position: absolute;
+  aspect-ratio: 1;
+}
+
+[data-mode="rankedlist_2"] .light::before {
+  top: calc(-2% - 65cqw);
+  left: calc(50% - 65cqw);
+  width: 130%;
+  transform: scaleY(0.48);
+  background: radial-gradient(circle closest-side, #686944 12%, #63842c 31%, #417f6a 43%,
+    #227db2 50%, #46508b 57%, #89653e 65%, #a74b43 74%, #823e424d 89%, transparent 100%);
+}
+
+[data-mode="rankedlist_2"] .light::after {
+  top: calc(141% - 118cqw);
+  left: calc(107% - 118cqw);
+  width: 236%;
+  transform: scaleY(0.86);
+  background: radial-gradient(circle closest-side, #274c88 61%, #3d77bc 73%, #5dc1e2 79%,
+    #68ae8d 83%, #aca350 87%, #a54f42 91%, #773d454f 96%, transparent 100%);
+}
+
+[data-mode="rankedlist_4"] .light {
+  background: radial-gradient(circle at 6% 100%, #372565, transparent 48%);
+}
+
+[data-mode="rankedlist_4"] .light::before {
+  content: "";
+  position: absolute;
+  top: 4%;
+  left: -22%;
+  width: 144%;
+  height: 42%;
+  transform: rotate(-23deg);
+  background: linear-gradient(180deg, transparent 2%, #37227b 17%, #5875b5 29%,
+    #86c5dd 36%, #548275 43%, #aacb82 51%, #548066 56%, #98c1d9 64%,
+    #d3e5ed 69%, #6b9ac1 76%, #382b87 85%, transparent 98%);
+}
+
 .grain {
   opacity: 0.1;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
@@ -104,6 +202,22 @@
   position: relative;
   width: 86%;
   text-align: center;
+}
+
+[data-mode="sentencehighlight_1"] .content {
+  width: 64%;
+}
+
+[data-mode="rankedlist_2"] .content {
+  align-self: start;
+  width: 90%;
+  padding-top: 32cqw;
+}
+
+[data-mode="rankedlist_4"] .content {
+  align-self: start;
+  width: 88%;
+  padding-top: 7cqw;
 }
 
 .statement {
