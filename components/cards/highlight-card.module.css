@@ -118,9 +118,19 @@
     #b46b47 93%, #813d39 96%, transparent 100%;
 }
 
+[data-mode="numberhighlight_3"] .light {
+  --ribbon: #2c5ea3 43%, #4777bd 57%, #6ea7dc 67%, #76c7d4 74%, #4baf8a 81%,
+    #76a249 86%, #c47264 92%, #8e454b 96%, transparent 100%;
+  background:
+    radial-gradient(ellipse 45% 23% at 0% 4%, #51363199, transparent),
+    radial-gradient(ellipse 38% 24% at 100% 100%, #48428099, transparent);
+}
+
 /* Scale circular gradients to keep the same curves in the browser and PNG. */
 [data-mode="sentencehighlight_2"] .light::before,
-[data-mode="sentencehighlight_2"] .light::after {
+[data-mode="sentencehighlight_2"] .light::after,
+[data-mode="numberhighlight_3"] .light::before,
+[data-mode="numberhighlight_3"] .light::after {
   content: "";
   position: absolute;
   aspect-ratio: 1;
@@ -139,6 +149,20 @@
   left: calc(127% - 98cqw);
   width: 196%;
   transform: scaleY(1.16);
+}
+
+[data-mode="numberhighlight_3"] .light::before {
+  top: calc(-4% - 94cqw);
+  left: -45%;
+  width: 188%;
+  transform: rotate(24deg) scaleY(0.26);
+}
+
+[data-mode="numberhighlight_3"] .light::after {
+  top: calc(105% - 112cqw);
+  right: -53%;
+  width: 224%;
+  transform: rotate(-18deg) scaleY(0.34);
 }
 
 .card.habits {
@@ -262,6 +286,16 @@
 .statement strong {
   font-size: 1.14em;
   font-weight: 800;
+}
+
+[data-mode="numberhighlight_3"] .statement {
+  max-width: 20ch;
+  margin-inline: auto;
+  font-size: clamp(1.125rem, 7.6cqw, 1.9rem);
+}
+
+[data-mode="numberhighlight_3"] .statement strong {
+  font-weight: 900;
 }
 
 [data-mode="sentencehighlight_2"] .content {

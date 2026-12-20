@@ -1,9 +1,10 @@
+import type { ReactNode } from "react"
 import { HighlightCard } from "./highlight-card"
 import styles from "./highlight-card.module.css"
 
 type StoryCardProps = {
-  mode: "sentencehighlight_1" | "sentencehighlight_2" | "sentencehighlight_4"
-  headline: string
+  mode: "numberhighlight_3" | "sentencehighlight_1" | "sentencehighlight_2" | "sentencehighlight_4"
+  headline: ReactNode
   supportingText: string
   palette?: "lime" | "coral" | "lavender"
   background?: "habits" | "age"

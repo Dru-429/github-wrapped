@@ -3,7 +3,7 @@ import { Github } from "lucide-react"
 import styles from "./highlight-card.module.css"
 
 type HighlightCardProps = {
-  mode: "numberhighlight_1" | "numberhighlight_2" | "numberhighlight_4" | "sentencehighlight_1" | "sentencehighlight_2" | "sentencehighlight_4" | "rankedlist_2" | "rankedlist_4"
+  mode: "numberhighlight_1" | "numberhighlight_2" | "numberhighlight_3" | "numberhighlight_4" | "sentencehighlight_1" | "sentencehighlight_2" | "sentencehighlight_4" | "rankedlist_2" | "rankedlist_4"
   className?: string
   describedBy?: string
   children: ReactNode
