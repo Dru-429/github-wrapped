@@ -1,0 +1,98 @@
+.timeline {
+  display: grid;
+  gap: 5.5cqw;
+}
+
+.heading,
+.value {
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.heading {
+  font-size: clamp(1.0625rem, 7.5cqw, 1.875rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.quarters {
+  display: grid;
+  gap: 2.4cqw;
+  list-style: none;
+  text-align: start;
+}
+
+.quarter {
+  display: grid;
+  gap: 1.05cqw;
+}
+
+.quarterDetail {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2cqw;
+  font-size: clamp(0.6875rem, 3.5cqw, 0.875rem);
+  line-height: 1.2;
+}
+
+.quarterLabel,
+.label {
+  color: #d9d2e5;
+}
+
+.quarterLabel strong {
+  margin-inline-end: 0.35em;
+  color: #f3f3f1;
+  font-weight: 750;
+}
+
+.count,
+.value {
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: max(3px, 1.2cqw);
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f3f3f126;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8d75c1, #c7b7ff);
+}
+
+.summary {
+  padding-bottom: 4cqw;
+  border-bottom: 1px solid #f3f3f126;
+}
+
+.label {
+  font-size: clamp(0.6875rem, 3.5cqw, 0.875rem);
+  line-height: 1.3;
+}
+
+.value {
+  margin-top: 1cqw;
+  color: #c3e966;
+  font-size: clamp(1.75rem, 13cqw, 3.25rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: 2cqw;
+  color: #d9d2e5;
+  font-size: clamp(0.6875rem, 3.5cqw, 0.875rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.description strong {
+  color: #c3e966;
+  font-size: 1.2em;
+}

@@ -1,34 +1,16 @@
 import type { CSSProperties } from "react"
-import { Atom, Binary, Bird, Braces, CodeXml, Coffee, Cog, Database, Gem, Hash, Layers3, Palette, Terminal, Worm, Zap, type LucideIcon } from "lucide-react"
+import Image from "next/image"
+import { Atom, CodeXml, Database, Palette, type LucideIcon } from "lucide-react"
 import { LANGUAGE_COLORS, WRAPPED_YEAR } from "@/lib/constants"
+import { LANGUAGE_METADATA } from "@/lib/language-metadata"
 import type { GitHubData } from "@/lib/types"
 import { HighlightCard } from "./highlight-card"
 import styles from "./top-languages-card.module.css"
 
-type CoverArtwork = {
-  icon: LucideIcon
-  monogram?: string
-  darkInk?: boolean
-}
-
-const languageArtwork = new Map<string, CoverArtwork>([
-  ["TypeScript", { icon: Braces, monogram: "TS" }],
-  ["JavaScript", { icon: Braces, monogram: "JS", darkInk: true }],
-  ["Python", { icon: Worm }],
-  ["Java", { icon: Coffee }],
-  ["Go", { icon: Zap, darkInk: true }],
-  ["Rust", { icon: Cog, darkInk: true }],
-  ["Ruby", { icon: Gem }],
-  ["C", { icon: Binary }],
-  ["C++", { icon: Binary, darkInk: true }],
-  ["C#", { icon: Hash }],
-  ["Swift", { icon: Bird, darkInk: true }],
-  ["Kotlin", { icon: Layers3 }],
-  ["HTML", { icon: CodeXml }],
-  ["CSS", { icon: Palette }],
-  ["Shell", { icon: Terminal, darkInk: true }],
-  ["SQL", { icon: Database }],
-  ["React", { icon: Atom, darkInk: true }],
+const fallbackIcons = new Map<string, LucideIcon>([
+  ["CSS", Palette],
+  ["SQL", Database],
+  ["React", Atom],
 ])
 
 export function TopLanguagesCard({ data }: { data: GitHubData }) {
@@ -42,19 +24,24 @@ export function TopLanguagesCard({ data }: { data: GitHubData }) {
         <>
           <div className={styles.collage} data-count={languages.length} aria-hidden="true">
             {languages.map(({ name }) => {
-              const { icon: Icon, monogram, darkInk } = languageArtwork.get(name) ?? { icon: CodeXml }
-              const color = Object.hasOwn(LANGUAGE_COLORS, name) ? LANGUAGE_COLORS[name] : "#6c56a7"
+              const metadataName = name === "PL/pgSQL" ? "PLpgSQL" : name
+              const language = Object.hasOwn(LANGUAGE_METADATA, metadataName) ? LANGUAGE_METADATA[metadataName] : undefined
+              const fallbackColor = Object.hasOwn(LANGUAGE_COLORS, name) ? LANGUAGE_COLORS[name] : "#6c56a7"
+              const FallbackIcon = fallbackIcons.get(name) ?? CodeXml
 
               return (
                 <div
                   key={name}
                   className={styles.cover}
-                  data-monogram={monogram}
-                  data-ink={darkInk ? "dark" : undefined}
-                  style={{ "--cover-color": color } as CSSProperties}
+                  data-lettermark={name === "JavaScript" || name === "TypeScript" ? true : undefined}
+                  data-ink={name === "React" ? "dark" : undefined}
+                  style={{ "--cover-color": language?.bgcolor ?? fallbackColor } as CSSProperties}
                 >
-                  <Icon className={styles.coverIcon} strokeWidth={1.75} />
-                  {monogram && <span className={styles.monogram}>{monogram}</span>}
+                  {language ? (
+                    <Image src={language.logo} alt="" width={128} height={128} className={styles.coverIcon} loading="eager" unoptimized />
+                  ) : (
+                    <FallbackIcon className={styles.coverIcon} strokeWidth={1.75} />
+                  )}
                 </div>
               )
             })}

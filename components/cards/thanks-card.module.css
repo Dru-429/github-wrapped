@@ -9,18 +9,20 @@
 }
 
 .story {
-  display: grid;
-  grid-template-areas: "hero" "description";
-  justify-items: center;
-  gap: 6.5cqw;
   color: #ffb3af;
 }
 
+.hero {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+}
+
 .heading {
-  grid-area: hero;
-  align-self: start;
+  grid-area: 1 / 1;
+  margin-top: 2cqw;
   font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
-  font-size: clamp(1.25rem, 12.5cqw, 3.125rem);
+  font-size: clamp(1.25rem, 14cqw, 3.5rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -28,8 +30,7 @@
 }
 
 .car {
-  grid-area: hero;
-  align-self: start;
+  grid-area: 1 / 1;
   z-index: 1;
   width: 100%;
   height: 27cqw;
@@ -38,10 +39,11 @@
   object-position: center 66%;
 }
 
-/* .description {
-  grid-area: description;
+.description {
+  margin-top: 6.5cqw;
+  color: #ffd7d4;
   font-size: clamp(0.6875rem, 3.8cqw, 0.9375rem);
   font-weight: 500;
   line-height: 1.4;
   text-wrap: balance;
-} */
+}

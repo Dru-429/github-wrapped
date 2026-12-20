@@ -55,7 +55,7 @@
 .percent {
   order: -1;
   font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
-  font-size: clamp(1.25rem, 17cqw, 4.25rem);
+  font-size: var(--activity-percent-size, clamp(1.25rem, 17cqw, 4.25rem));
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -71,8 +71,8 @@
 
 .bar {
   display: flex;
-  height: 4.5cqw;
-  margin-top: 5.5cqw;
+  height: var(--activity-bar-height, 4.5cqw);
+  margin-top: var(--activity-bar-gap, 5.5cqw);
   overflow: hidden;
   border-radius: 999px;
 }
