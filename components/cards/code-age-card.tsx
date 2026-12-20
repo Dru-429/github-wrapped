@@ -28,7 +28,6 @@ export function CodeAgeCard({ result, createdAt }: { result: CodeAgeResult; crea
           {accountTenure && <span className={styles.tenure}>U joined GitHub {accountTenure}, let&apos;s keep building :)</span>}
         </>
       }
-      supportingText="Based on the languages you coded in this year."
     />
   )
 }

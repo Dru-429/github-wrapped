@@ -27,7 +27,7 @@
   display: grid;
   place-items: center;
   margin-block: 5cqw;
-  font-size: min(24cqw, calc(138cqw / var(--amount-length)));
+  font-size: min(26cqw, calc(138cqw / var(--amount-length) + max(0cqw, (9 - var(--amount-length)) * 0.5cqw)));
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   line-height: 0.95;

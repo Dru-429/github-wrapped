@@ -62,16 +62,18 @@ function useModal(ref: RefObject<HTMLDialogElement | null>) {
   }, [ref])
 }
 
+type CardMenuItem = { id: string; title: string }
+
 type ViewerProps = {
   currentCard: number
   shareCardId: string
-  totalCards: number
+  cards: readonly CardMenuItem[]
   onNavigate: (index: number) => void
   onClose: () => void
   children: ReactNode
 }
 
-export function WrappedCardViewer({ currentCard, shareCardId, totalCards, onNavigate, onClose, children }: ViewerProps) {
+export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate, onClose, children }: ViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -81,6 +83,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, totalCards, onNavi
   const [downloading, setDownloading] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [feedback, setFeedback] = useState<{ card: number; message: string; url?: string } | null>(null)
+  const totalCards = cards.length
 
   useModal(dialogRef)
   useLayoutEffect(() => {
@@ -100,13 +103,13 @@ export function WrappedCardViewer({ currentCard, shareCardId, totalCards, onNavi
     return () => observer.disconnect()
   }, [currentCard])
 
-  const navigate = (step: -1 | 1) => {
-    const next = currentCard + step
-    if (next < 0 || next >= totalCards) return
+  const navigateTo = (next: number) => {
+    if (next === currentCard || next < 0 || next >= totalCards) return
     setViewed((previous) => new Set(previous).add(next))
     setFeedback(null)
     onNavigate(next)
   }
+  const navigate = (step: -1 | 1) => navigateTo(currentCard + step)
 
   const cardGestures = useSwipe((direction) => {
     if (direction === "left") navigate(1)
@@ -179,9 +182,9 @@ export function WrappedCardViewer({ currentCard, shareCardId, totalCards, onNavi
     >
       <header className={styles.header}>
         <div className={styles.progress} aria-hidden="true">
-          {Array.from({ length: totalCards }, (_, index) => (
+          {cards.map(({ id }, index) => (
             <span
-              key={index}
+              key={id}
               data-state={index === currentCard ? "current" : viewed.has(index) ? "viewed" : "upcoming"}
             />
           ))}
@@ -248,12 +251,26 @@ export function WrappedCardViewer({ currentCard, shareCardId, totalCards, onNavi
         <span className="boxy-sm bg-cream text-ink">Explore Wrapped <ChevronUp size={18} aria-hidden="true" /></span>
       </button>
 
-      {menuOpen && <WrappedMenu onClose={() => setMenuOpen(false)} triggerRef={menuTriggerRef} />}
+      {menuOpen && (
+        <WrappedMenu
+          cards={cards}
+          currentCard={currentCard}
+          onSelect={navigateTo}
+          onClose={() => setMenuOpen(false)}
+          triggerRef={menuTriggerRef}
+        />
+      )}
     </dialog>
   )
 }
 
-function WrappedMenu({ onClose, triggerRef }: { onClose: () => void; triggerRef: RefObject<HTMLButtonElement | null> }) {
+function WrappedMenu({ cards, currentCard, onSelect, onClose, triggerRef }: {
+  cards: readonly CardMenuItem[]
+  currentCard: number
+  onSelect: (index: number) => void
+  onClose: () => void
+  triggerRef: RefObject<HTMLButtonElement | null>
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   useModal(dialogRef)
   const close = () => {
@@ -270,7 +287,6 @@ function WrappedMenu({ onClose, triggerRef }: { onClose: () => void; triggerRef:
       ref={dialogRef}
       className={styles.menuOverlay}
       aria-labelledby="wrapped-menu-title"
-      aria-describedby="wrapped-menu-placeholder"
       onClick={(event) => { if (event.target === event.currentTarget) close() }}
       onCancel={(event) => {
         event.preventDefault()
@@ -278,15 +294,28 @@ function WrappedMenu({ onClose, triggerRef }: { onClose: () => void; triggerRef:
         close()
       }}
     >
-      <section className={styles.sheet} {...sheetGestures}>
-        <div className={styles.sheetHandle} aria-hidden="true" />
-        <div className={styles.sheetHeader}>
-          <h2 className="font-display" id="wrapped-menu-title">Explore Wrapped</h2>
-          <button type="button" className={`boxy-sm bg-cream text-ink ${styles.iconButton}`} aria-label="Close menu" onClick={close}>
-            <X size={20} aria-hidden="true" />
-          </button>
+      <section className={styles.sheet}>
+        <div className={styles.sheetDrag} {...sheetGestures}>
+          <div className={styles.sheetHandle} aria-hidden="true" />
+          <div className={styles.sheetHeader}>
+            <h2 className="font-display" id="wrapped-menu-title">Explore Wrapped</h2>
+            <button type="button" className={`boxy-sm bg-cream text-ink ${styles.iconButton}`} aria-label="Close menu" onClick={close}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-        <p id="wrapped-menu-placeholder">Menu placeholder</p>
+        <ol className={styles.sheetCards} aria-label="Wrapped cards" role="list">
+          {cards.map(({ id, title }, index) => (
+            <li key={id}>
+              <button type="button" aria-current={currentCard === index ? "step" : undefined} onClick={() => {
+                onSelect(index)
+                close()
+              }}>
+                <span>{index + 1}.</span> {title}
+              </button>
+            </li>
+          ))}
+        </ol>
       </section>
     </dialog>
   )

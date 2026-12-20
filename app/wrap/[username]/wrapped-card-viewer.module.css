@@ -221,13 +221,19 @@
 }
 
 .sheet {
+  display: flex;
+  max-height: min(75dvh, 36rem);
+  flex-direction: column;
   width: min(100%, 34rem);
   border-radius: 1.5rem 1.5rem 0 0;
   padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
   background: var(--cream);
   color: var(--ink);
-  touch-action: none;
   animation: sheet-in 180ms ease-out;
+}
+
+.sheetDrag {
+  touch-action: none;
 }
 
 .sheetHandle {
@@ -247,9 +253,34 @@
   outline-color: var(--nuit);
 }
 
-.sheet p {
-  color: var(--muted-foreground);
-  font-size: 0.875rem;
+.sheetCards {
+  min-height: 0;
+  margin-top: 0.625rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheetCards button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  font-size: 0.9375rem;
+  text-align: start;
+}
+
+.sheetCards button:hover,
+.sheetCards button[aria-current="step"] {
+  background: rgb(0 31 63 / 9%);
+}
+
+.sheetCards button[aria-current="step"] {
+  font-weight: 700;
+}
+
+.sheetCards button:focus-visible {
+  outline: 2px solid var(--nuit);
+  outline-offset: -2px;
 }
 
 @keyframes card-in {

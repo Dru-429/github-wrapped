@@ -22,9 +22,9 @@ export function NumberHighlightCard({ mode, eyebrow, value, unit, description, c
         <strong className={styles.value} style={{ "--value-length": formattedValue.length } as CSSProperties}>
           {formattedValue}
         </strong>
-        {unit && <span className={styles.unit}>{unit}</span>}
+        {unit && <span className={styles.description}>{unit}</span>}
       </p>
-      <p className={styles.description}>{description}</p>
+      <p className={styles.supportingText}>{description}</p>
       {supportingText && <p className={styles.supportingText}>{supportingText}</p>}
     </HighlightCard>
   )

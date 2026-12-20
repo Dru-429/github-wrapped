@@ -141,6 +141,31 @@
   transform: scaleY(1.16);
 }
 
+.card.habits {
+  --story-bottom-ring: #273b43 69%, #417956 78%, #67af75 85%, #60b7aa 91%, #375e71 96%;
+}
+
+.card.age {
+  --story-bottom-ring: #26244d 69%, #5040a3 78%, #66b2ca 85%, #769945 92%, #445d30 97%;
+}
+
+.card:is(.habits, .age) .light::before,
+.card:is(.habits, .age) .light::after {
+  left: -25%;
+  width: 150%;
+  transform: scaleY(0.6);
+}
+
+.card:is(.habits, .age) .light::before {
+  top: calc(-10% - 75cqw);
+  background: radial-gradient(circle closest-side, #30264d 64%, #412784 73%, #6651c2 82%, #66a2b5 89%, #425b9d 95%, transparent 100%);
+}
+
+.card:is(.habits, .age) .light::after {
+  top: calc(108% - 75cqw);
+  background: radial-gradient(circle closest-side, var(--story-bottom-ring), transparent 100%);
+}
+
 [data-mode="sentencehighlight_4"] .light {
   background:
     radial-gradient(ellipse 66% 42% at 104% 102%, #54367b, #2d204a 43%, transparent 100%),
@@ -306,6 +331,30 @@
 [data-mode="sentencehighlight_4"] .description {
   color: #a5a1d2;
   font-weight: 600;
+}
+
+.lime {
+  --story-heading: #c3e966;
+  --story-support: #e0edba;
+}
+
+.coral {
+  --story-heading: #f29293;
+  --story-support: #f4b8ba;
+}
+
+.lavender {
+  --story-heading: #b4a9ff;
+  --story-support: #cdc4e8;
+}
+
+.card:is(.lime, .coral, .lavender) .statement {
+  color: var(--story-heading);
+  font-weight: 800;
+}
+
+.card:is(.lime, .coral, .lavender) .description {
+  color: var(--story-support);
 }
 
 .footer {

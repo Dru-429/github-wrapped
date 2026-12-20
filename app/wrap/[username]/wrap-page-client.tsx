@@ -19,6 +19,7 @@ import { LOCCard } from "@/components/cards/loc"
 import { CommitRaceCard } from "@/components/cards/commit-race-card"
 import { PlainTxt } from "@/components/cards/Plain-txt"
 import { PlainTxt2 } from "@/components/cards/Plain-txt2"
+import { StoryCard } from "@/components/cards/story-card"
 import ResultCard from "@/components/cards/Result"
 import { motion } from 'framer-motion'
 import Image from "next/image"
@@ -30,27 +31,46 @@ import styles from "./wrapped-card-viewer.module.css"
 function getCards(data: GitHubData, profilePalette: ProfileCardPalette) {
   const codeAge = calculateCodeAge(data.stats.languageUsage)
 
-  const cards = [
-    { id: "1", content: <ProfileCard data={data} palette={profilePalette} /> },
-    { id: "2", content: <LOCCard data={data} /> },
-    { id: "3", content: <TopLanguagesCard data={data} /> },
-    ...(codeAge ? [{ id: "age", content: <CodeAgeCard result={codeAge} createdAt={data.user.createdAt} /> }] : []),
-    { id: "4", content: <CommitRaceCard data={data} /> },
-    { id: "5", content: <PlainTxt data={data} /> },
-    { id: "6", content: <TopReposCard data={data} /> },
-    { id: "7", content: <StatsCard data={data} /> },
-    { id: "8", content: <ActivityCard data={data} /> },
-    { id: "9", content: <PlainTxt2 /> },
-    { id: "10", content: <TimelineCard data={data} /> },
-    { id: "11", content: <ResultCard data={data} /> },
-    { id: "12", content: <ThanksCard /> },
+  return [
+    { id: "1", title: "Profile", content: <ProfileCard data={data} palette={profilePalette} /> },
+    { id: "9", title: "Opening Statement", content: <PlainTxt2 /> },
+    { id: "4", title: "Total Commits", content: <CommitRaceCard data={data} /> },
+    { id: "2", title: "Lines of Code", content: <LOCCard data={data} /> },
+    { id: "7", title: "Top Contributions", content: <StatsCard data={data} /> },
+    {
+      id: "coding-habits-intro",
+      title: "Coding Habits Intro",
+      content: <StoryCard mode="sentencehighlight_2" palette="lime" background="habits" headline="Every developer has a rhythm." supportingText="Let's find out what yours looks like." />,
+    },
+    { id: "10", title: "Peak Month", content: <TimelineCard data={data} /> },
+    { id: "8", title: "Weekday vs. Weekend", content: <ActivityCard data={data} /> },
+    { id: "5", title: "Repository Intro", content: <PlainTxt /> },
+    { id: "6", title: "Top Repositories", content: <TopReposCard data={data} /> },
+    {
+      id: "languages-intro",
+      title: "Languages Intro",
+      content: <StoryCard mode="sentencehighlight_2" palette="coral" headline="You have a way with words." supportingText="Well, programming languages." />,
+    },
+    { id: "3", title: "Top Languages", content: <TopLanguagesCard data={data} /> },
+    ...(codeAge ? [
+      {
+        id: "code-age-intro",
+        title: "Code Age Intro",
+        content: <StoryCard mode="sentencehighlight_2" palette="lavender" background="age" headline="Your code has an age too." supportingText="How old is your tech stack, really?" />,
+      },
+      { id: "age", title: "Code Age", content: <CodeAgeCard result={codeAge} createdAt={data.user.createdAt} /> },
+    ] : []),
+    ...(data.gitMoney != null ? [
+      {
+        id: "git-money-intro",
+        title: "Git Money Intro",
+        content: <StoryCard mode="sentencehighlight_1" palette="lime" headline="If Github had a payday, it would be..."  supportingText="We did the math. It will be" />,
+      },
+      { id: "git-money", title: "Git Money", content: <GitMoneyCard worth={data.gitMoney} /> },
+    ] : []),
+    { id: "11", title: "Wrapped Summary", content: <ResultCard data={data} /> },
+    { id: "12", title: "Happy 2027", content: <ThanksCard /> },
   ]
-
-  if (data.gitMoney != null) {
-    cards.splice(6, 0, { id: "git-money", content: <GitMoneyCard worth={data.gitMoney} /> })
-  }
-
-  return cards
 }
 
 export function WrapPageClient({ username, initialCard }: { username: string; initialCard: string }) {
@@ -181,7 +201,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
           <div className=' w-full mx-auto '>
             <div className="boxy bg-cream p-6 md:p-10 w-full mx-auto my-4 md:my-8 flex flex-col lg:flex-row gap-10 items-stretch">
               {/* Left side: Controls (35%) */}
-              <div className='w-full lg:w-[35%] flex flex-col justify-between gap-8 h-full'>
+              <div className='w-full lg:w-[40%] flex flex-col justify-between gap-8 h-full'>
                 <span className='boxy-sm bg-[var(--nuit)] px-5 py-2 font-display text-4xl font-black italic text-[var(--cream)] md:text-6xl'>
                   Wrapped..
                 </span>
@@ -213,7 +233,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
 
                     {/* Navigation Dots */}
                     <div className='flex items-center justify-center gap-2 flex-wrap'>
-                      {cards.map(({ id }, index) => (
+                      {cards.map(({ id, title }, index) => (
                         <button
                           key={id}
                           onClick={() => setCurrentCard(index)}
@@ -221,7 +241,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
                             ? 'bg-[var(--lime)] w-8'
                             : 'bg-white w-3 hover:bg-[var(--lime)]'
                             }`}
-                          aria-label={`Go to card ${index + 1}`}
+                          aria-label={`Go to card ${index + 1}, ${title}`}
                         />
                       ))}
                     </div>
@@ -297,7 +317,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
         <WrappedCardViewer
           currentCard={currentCard}
           shareCardId={activeCard.id}
-          totalCards={totalCards}
+          cards={cards}
           onNavigate={setCurrentCard}
           onClose={() => setIsViewerOpen(false)}
         >
