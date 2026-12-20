@@ -21,6 +21,11 @@ type SummaryCardProps = {
 
 const integer = new Intl.NumberFormat("en-US")
 const share = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 })
+const legendAbbreviations = new Map([
+  ["JavaScript", "JS"],
+  ["TypeScript", "TS"],
+  ["Python", "Py"],
+])
 
 function RankedList({ label, items }: { label: string; items: readonly { name: string }[] }) {
   return (
@@ -57,7 +62,7 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
           {isProfile && (
             <div className={styles.avatar}>
               {user.avatarUrl && user.avatarUrl !== failedAvatar ? (
-                <Image src={user.avatarUrl} alt="" fill sizes="(max-width: 400px) 14vw, 56px" loading="eager"
+                <Image src={user.avatarUrl} alt="" fill sizes="(max-width: 400px) 16.5vw, 66px" loading="eager"
                   onError={() => setFailedAvatar(user.avatarUrl)} />
               ) : <UserRound aria-hidden="true" />}
             </div>
@@ -73,11 +78,11 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
         </header>
 
         <div className={styles.hero}>
-          <AdaptiveText className={styles.commits} value={commits === null ? "–" : integer.format(commits)} />
-          <p>{commits === 1 ? "commit" : "commits"} this year.</p>
+          <AdaptiveText className={styles.money} value={gitMoney != null && Number.isFinite(gitMoney) && gitMoney >= 0 ? gitMoneyCurrency.format(gitMoney) : "–"} />
+          {/* <p>Git Money<span className="sr-only">, entertainment estimate</span></p> */}
         </div>
 
-        {heatmap.cells.length > 0 ? (
+        {heatmap.cells.length > 0 ? (   
           <div
             className={styles.heatmap}
             style={{ "--weeks": heatmap.weeks } as CSSProperties}
@@ -92,7 +97,6 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
         ) : <p className={styles.empty}>Contribution calendar unavailable</p>}
 
         <section className={styles.languages} aria-label="Language distribution">
-          <h3 className={styles.label}>Language distribution</h3>
           {distribution.length > 0 ? (
             <>
               <div className={styles.bar} aria-hidden="true">
@@ -102,12 +106,17 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
                 ))}
               </div>
               <ul className={styles.legend} role="list">
-                {distribution.map(({ name, percentage, color }, index) => (
-                  <li className={index < 6 ? undefined : "sr-only"} key={name} title={name}>
-                    <span aria-hidden="true" style={{ backgroundColor: color }} />
-                    {name} {share.format(percentage)}%
-                  </li>
-                ))}
+                {distribution.map(({ name, percentage, color }, index) => {
+                  const shortName = legendAbbreviations.get(name)
+                  return (
+                    <li className={index < 6 ? undefined : "sr-only"} key={name} title={`${name} ${share.format(percentage)}%`}>
+                      <span className={styles.swatch} aria-hidden="true" style={{ backgroundColor: color }} />
+                      {shortName && <span className="sr-only">{name}</span>}
+                      <span className={styles.legendName} aria-hidden={shortName ? true : undefined}>{shortName ?? name}</span>{" "}
+                      <span>{share.format(percentage)}%</span>
+                    </li>
+                  )
+                })}
                 {distribution.length > 6 && <li aria-hidden="true">+{distribution.length - 6} more</li>}
               </ul>
             </>
@@ -116,8 +125,8 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
 
         <dl className={styles.pair}>
           <div className={styles.column}>
-            <dt className={styles.label}>Git Money<span className="sr-only">, entertainment estimate</span></dt>
-            <dd><AdaptiveText className={styles.money} value={gitMoney != null && Number.isFinite(gitMoney) && gitMoney >= 0 ? gitMoneyCurrency.format(gitMoney) : "–"} /></dd>
+            <dt className={styles.label}>Commits this year</dt>
+            <dd><AdaptiveText className={styles.commits} value={commits === null ? "–" : integer.format(commits)} /></dd>
           </div>
           <div className={styles.column}>
             <dt className={styles.label}>Code Age</dt>
@@ -125,21 +134,19 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
           </div>
         </dl>
 
-        <div className={`${styles.pair} ${styles.rankings}`}>
+        <div className={styles.pair}>
           <RankedList label="Top languages" items={stats.topLanguages ?? []} />
           <RankedList label="Top repositories" items={stats.topRepos ?? []} />
         </div>
 
-        <dl className={`${styles.pair} ${styles.activity}`}>
+        <dl className={`${styles.pair} ${styles.activity}`} data-fit-text-group>
           <div className={styles.column}>
-            <dt className={styles.label}>Favourite day</dt>
-            <dd><AdaptiveText className={styles.day} value={favouriteDay ?? "–"} /></dd>
-            {favouriteDay && <dd className={styles.caption}>Most active day</dd>}
+            <dt className={styles.label}>Peak day</dt>
+            <dd><AdaptiveText className={styles.activityValue} value={favouriteDay ?? "Sunday"} /></dd>
           </div>
           <div className={styles.column}>
             <dt className={styles.label}>Peak month</dt>
-            <dd><AdaptiveText className={styles.month} value={peakMonth ?? "–"} /></dd>
-            {peakMonth && <dd className={styles.caption}>Most active month</dd>}
+            <dd><AdaptiveText className={styles.activityValue} value={peakMonth ?? "July"} /></dd>
           </div>
         </dl>
 

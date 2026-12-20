@@ -8,10 +8,10 @@ export function BrandingStripe({ gradient = WRAPPED_STRIPE_GRADIENT, compact = f
     <div className={styles.strip} data-compact={compact || undefined} style={{ backgroundImage: gradient }}>
       <div className={styles.logo} aria-hidden="true" />
       <div className={styles.stripText}>
-        <span className="font-bold">GitHub Wrapped</span>
+        <span className="font- tracking-widest">GitHub Wrapped</span>
         <span className={styles.stripRule} aria-hidden="true" />
-        <span className="font-semibold">{WRAPPED_YEAR}</span>
+        <span className="font-semibold tracking-widest">{WRAPPED_YEAR}</span>
       </div>
-    </div>
+    </div>  
   )
 }
