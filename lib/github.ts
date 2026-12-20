@@ -1,10 +1,9 @@
-import type { GitHubData, GitHubUser, GitHubStats, Repository, Language } from "./types"
-import { WRAPPED_YEAR } from "./constants"
+import type { ContributionDay, GitHubData, GitHubUser, GitHubStats, Repository, Language } from "./types"
+import { MONTH_NAMES, WRAPPED_YEAR } from "./constants"
 import { calculateGitMoney } from "./git-money"
+import { getLanguageShares } from "./language-usage"
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql"
-
-type ContributionDay = { date: string; contributionCount: number }
 
 type RepositoryData = {
   name: string
@@ -281,9 +280,11 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
 
   let longestStreak = 0
   let currentStreak = 0
-  for (const week of contributions.contributionCalendar.weeks) {
+  const contributionDays: ContributionDay[] = []
+  for (const week of contributions.contributionCalendar?.weeks ?? []) {
     for (const day of week.contributionDays) {
       if (day.date < firstDay || day.date > lastDay) continue
+      contributionDays.push(day)
 
       const date = new Date(day.date)
       monthlyCommits[date.getUTCMonth()] += day.contributionCount
@@ -298,11 +299,10 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
   const topRepos = repoCommits.slice(0, 5)
 
   // Calculate language percentages
-  const totalRepos = Object.values(languageCounts).reduce((a, b) => a + b, 0)
-  const topLanguages: Language[] = Object.entries(languageCounts)
-    .map(([name, count]) => ({
+  const topLanguages: Language[] = getLanguageShares(languageCounts)
+    .map(({ name, percentage }) => ({
       name,
-      percentage: Math.round((count / totalRepos) * 100),
+      percentage: Math.round(percentage),
     }))
     .sort((a, b) => b.percentage - a.percentage)
     .slice(0, 5)
@@ -314,7 +314,6 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
   const Q4 = monthlyCommits.slice(9, 12).reduce((a, b) => a + b, 0)
 
   const peakMonthIndex = monthlyCommits.indexOf(Math.max(...monthlyCommits))
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
   // Calculate weekday vs weekend from contribution data
   const weekdayTotal = weekdayCommits[1] + weekdayCommits[2] + weekdayCommits[3] + weekdayCommits[4] + weekdayCommits[5]
@@ -337,13 +336,14 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
     topRepos,
     topLanguages,
     languageUsage: languageCounts,
+    contributionDays,
     percentile: Math.min(99, Math.floor((contributions.totalCommitContributions / 100) * 10)),
     seasonalData: {
       Q1,
       Q2,
       Q3,
       Q4,
-      peakMonth: monthNames[peakMonthIndex],
+      peakMonth: MONTH_NAMES[peakMonthIndex].slice(0, 3),
     },
     monthlyCommits,
     linesOfCode: repoCommitCount * 25,

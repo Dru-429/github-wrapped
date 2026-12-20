@@ -29,6 +29,11 @@ export interface SeasonalData {
   peakMonth: string
 }
 
+export interface ContributionDay {
+  date: string
+  contributionCount: number
+}
+
 export interface GitHubStats {
   totalCommits: number
   longestStreak: number
@@ -36,6 +41,7 @@ export interface GitHubStats {
   topRepos: Repository[]
   topLanguages: Language[]
   languageUsage?: Record<string, number>
+  contributionDays?: ContributionDay[]
   percentile: number
   seasonalData: SeasonalData
   monthlyCommits?: number[] // Added for chart data

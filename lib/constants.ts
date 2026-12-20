@@ -1,4 +1,5 @@
 export const WRAPPED_YEAR = 2026
+export const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const
 
 export const LANGUAGE_COLORS: Record<string, string> = {
   JavaScript: "#f1e05a",

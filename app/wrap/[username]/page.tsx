@@ -3,7 +3,7 @@ import { WrapPageClient } from "./wrap-page-client"
 
 type Props = {
   params: Promise<{ username: string }>
-  searchParams: Promise<{ card?: string | string[] }>
+  searchParams: Promise<{ card?: string | string[]; summary?: string | string[] }>
 }
 
 export const viewport: Viewport = { viewportFit: "cover" }
@@ -60,7 +60,7 @@ export async function generateMetadata({
 
 
 export default async function WrapPage({ params, searchParams }: Props) {
-  const [{ username }, { card }] = await Promise.all([params, searchParams])
+  const [{ username }, { card, summary }] = await Promise.all([params, searchParams])
 
-  return <WrapPageClient username={username} initialCard={typeof card === "string" ? card : "1"} />
+  return <WrapPageClient username={username} initialCard={typeof card === "string" ? card : "1"} summaryVariant={summary === "minimal" ? "minimal" : "profile"} />
 }

@@ -3,8 +3,8 @@
 import { useState, type CSSProperties } from "react"
 import Image from "next/image"
 import { Github } from "lucide-react"
-import { WRAPPED_YEAR } from "@/lib/constants"
 import type { GitHubData } from "@/lib/types"
+import { BrandingStripe, WRAPPED_STRIPE_GRADIENT } from "./branding-stripe"
 import highlightStyles from "./highlight-card.module.css"
 import styles from "./profile-card.module.css"
 
@@ -15,7 +15,7 @@ export type ProfileCardPalette = {
 
 const profilePalettes: ProfileCardPalette[] = [
   {
-    stripGradient: "linear-gradient(180deg, #ba9bf4, #c6baf2 39%, #bccce7 56%, #ffe081 81%, #ffd66d)",
+    stripGradient: WRAPPED_STRIPE_GRADIENT,
     textColor: "#c6baf2",
   },
   {
@@ -92,14 +92,7 @@ export function ProfileCard({ data, palette }: { data: GitHubData; palette: Prof
         </div>
       </div>
 
-      <div className={styles.strip} style={{ backgroundImage: palette.stripGradient }}>
-        <div className={styles.logo} aria-hidden="true" />
-        <div className={styles.stripText}>
-          <span className="font-bold">GitHub Wrapped</span>
-          <span className={styles.stripRule} aria-hidden="true" />
-          <span className="font-semibold">{WRAPPED_YEAR}</span>
-        </div>
-      </div>
+      <BrandingStripe gradient={palette.stripGradient} />
     </article>
   )
 }

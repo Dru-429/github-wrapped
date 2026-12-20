@@ -1,0 +1,276 @@
+.card {
+  --avatar-size: 14;
+  --card-padding: 4.5;
+  --portrait-radius: calc((var(--card-padding) + var(--avatar-size) / 2) * 1%);
+  --lime-accent: #c3e966;
+  --lavender-accent: #b4a9ff;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12.5%;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 9 / 14;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-3xl);
+  background: #191919;
+  color: #f3f3f1;
+}
+
+.card[data-variant="profile"] {
+  border-top-left-radius: var(--portrait-radius) calc(var(--portrait-radius) * 9 / 14);
+}
+
+.main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2.4cqw;
+  padding: calc(var(--card-padding) * 1cqw);
+}
+
+.identity {
+  display: flex;
+  min-height: calc(var(--avatar-size) * 1cqw);
+  align-items: center;
+  gap: 3cqw;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  width: calc(var(--avatar-size) * 1cqw);
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #f3f3f1;
+  border-radius: 50%;
+  background: #38383c;
+  color: #c5c4cd;
+}
+
+.avatar img {
+  object-fit: cover;
+}
+
+.avatar svg {
+  width: 56%;
+  height: 56%;
+}
+
+.user,
+.column {
+  min-width: 0;
+}
+
+.user {
+  flex: 1;
+}
+
+.user [data-fit-text] {
+  display: block;
+}
+
+.name,
+.handle,
+.ranked strong,
+.legend li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name,
+.hero,
+.activity dd,
+.money,
+.age {
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+}
+
+.name {
+  font-size: clamp(0.875rem, 6.2cqw, 1.55rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.handle {
+  margin-top: 0.8cqw;
+  color: #c7c7c3;
+  font-size: 3.35cqw;
+  line-height: 1.15;
+}
+
+.hero {
+  font-size: 5cqw;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.hero p {
+  margin-top: 0.85cqw;
+}
+
+.commits,
+.money,
+.age,
+.day,
+.month {
+  display: block;
+  width: 100%;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.commits,
+.money,
+.age {
+  font-variant-numeric: tabular-nums;
+}
+
+.commits {
+  color: var(--lime-accent);
+  font-size: 21cqw;
+  line-height: 0.87;
+}
+
+.heatmap {
+  display: grid;
+  width: 100%;
+  aspect-ratio: var(--weeks) / 7;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: 0.24cqw;
+  margin-top: 1cqw;
+}
+
+.heatmap span { background: #303525; }
+.heatmap [data-intensity="1"] { background: #526831; }
+.heatmap [data-intensity="2"] { background: #769941; }
+.heatmap [data-intensity="3"] { background: #9abd49; }
+.heatmap [data-intensity="4"] { background: var(--lime-accent); }
+
+.label {
+  color: #bcbcb9;
+  font-size: 2.75cqw;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.bar {
+  display: flex;
+  height: 2.7cqw;
+  margin-block: 1.2cqw 0.9cqw;
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.bar span {
+  flex: none;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35cqw 1.4cqw;
+  font-size: 2.65cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.legend li > span {
+  display: inline-block;
+  width: 1.55cqw;
+  height: 1.55cqw;
+  margin-inline-end: 0.75cqw;
+  border-radius: 1px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 3.6cqw;
+  padding-top: 2.3cqw;
+  border-top: 1px solid #ffffff26;
+}
+
+.pair dd {
+  min-width: 0;
+  margin-top: 0.8cqw;
+}
+
+.money,
+.age {
+  font-size: 10cqw;
+}
+
+.money {
+  color: #4ade80;
+}
+
+.age,
+.month {
+  color: var(--lavender-accent);
+}
+
+.rankings,
+.activity {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ranked {
+  display: grid;
+  gap: 1cqw;
+  margin-top: 1.2cqw;
+  font-size: 3.65cqw;
+  line-height: 1.2;
+}
+
+.ranked li {
+  display: grid;
+  grid-template-columns: 1.5ch minmax(0, 1fr);
+  gap: 1.2cqw;
+  align-items: baseline;
+}
+
+.ranked li > span {
+  color: #afafab;
+  font-size: 0.8em;
+}
+
+.day,
+.month {
+  font-size: 6.6cqw;
+}
+
+.day {
+  color: var(--lime-accent);
+}
+
+.caption,
+.empty {
+  color: #c2c2bf;
+  font-size: 2.7cqw;
+  line-height: 1.25;
+}
+
+.activity .caption {
+  font-family: inherit;
+}
+
+.empty {
+  margin-top: 1cqw;
+}
+
+.main > footer {
+  margin-top: auto;
+  padding-top: 1cqw;
+}

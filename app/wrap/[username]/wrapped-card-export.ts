@@ -1,6 +1,12 @@
 import html2canvas from "html2canvas-pro"
+import { fitWrappedText } from "@/lib/fit-text"
 
 export async function downloadWrappedCard(card: HTMLElement, cardNumber: number, fitted = false) {
+  await Promise.all([
+    card.ownerDocument.fonts.ready,
+    ...Array.from(card.querySelectorAll("img"), (image) => image.decode().catch(() => undefined)),
+  ])
+
   const canvas = await html2canvas(card, {
     backgroundColor: null,
     useCORS: true,
@@ -9,6 +15,7 @@ export async function downloadWrappedCard(card: HTMLElement, cardNumber: number,
       clonedCard.setAttribute("data-wrapped-export", "")
       // Export at the card's natural size, without the viewer's viewport-fit transform.
       if (fitted) clonedCard.parentElement?.style.setProperty("transform", "none")
+      fitWrappedText(clonedCard)
     },
   })
   const blob = await new Promise<Blob>((resolve, reject) => {

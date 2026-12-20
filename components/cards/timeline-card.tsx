@@ -1,4 +1,4 @@
-import { WRAPPED_YEAR } from "@/lib/constants"
+import { MONTH_NAMES } from "@/lib/constants"
 import type { GitHubData } from "@/lib/types"
 import { HighlightCard } from "./highlight-card"
 import styles from "./timeline-card.module.css"
@@ -12,8 +12,7 @@ export function TimelineCard({ data }: { data: GitHubData }) {
     { label: "Q4", months: "Oct–Dec", activity: seasonalData.Q4 },
   ]
   const peakQuarterActivity = Math.max(...quarters.map(({ activity }) => activity))
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-  const peakMonthIndex = months.findIndex((month) => month === seasonalData.peakMonth || month.slice(0, 3) === seasonalData.peakMonth)
+  const peakMonthIndex = MONTH_NAMES.findIndex((month) => month === seasonalData.peakMonth || month.slice(0, 3) === seasonalData.peakMonth)
   const monthlyTotal = monthlyCommits?.reduce((sum, activity) => sum + activity, 0) ?? 0
   const peakMonthActivity = monthlyCommits?.[peakMonthIndex]
   const peakMonthPercent = monthlyTotal > 0 && peakMonthActivity !== undefined
@@ -25,7 +24,7 @@ export function TimelineCard({ data }: { data: GitHubData }) {
       <div className={styles.timeline}>
         <dl className={styles.summary}>
           <dt className={styles.label}>Peak Month</dt>
-          <dd className={styles.value}>{months[peakMonthIndex] || seasonalData.peakMonth || "–"}</dd>
+          <dd className={styles.value}>{MONTH_NAMES[peakMonthIndex] || seasonalData.peakMonth || "–"}</dd>
           {peakMonthPercent !== null && (
             <dd className={styles.description}>Almost <strong>{peakMonthPercent}%</strong> of total activity lies here.</dd>
           )}

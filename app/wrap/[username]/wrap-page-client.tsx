@@ -20,7 +20,7 @@ import { CommitRaceCard } from "@/components/cards/commit-race-card"
 import { PlainTxt } from "@/components/cards/Plain-txt"
 import { PlainTxt2 } from "@/components/cards/Plain-txt2"
 import { StoryCard } from "@/components/cards/story-card"
-import ResultCard from "@/components/cards/Result"
+import ResultCard, { type SummaryCardVariant } from "@/components/cards/Result"
 import { motion } from 'framer-motion'
 import Image from "next/image"
 import Footer from "@/components/landing_ui/Footer";
@@ -28,7 +28,7 @@ import { WrappedCardViewer } from "./wrapped-card-viewer"
 import { downloadWrappedCard } from "./wrapped-card-export"
 import styles from "./wrapped-card-viewer.module.css"
 
-function getCards(data: GitHubData, profilePalette: ProfileCardPalette) {
+function getCards(data: GitHubData, profilePalette: ProfileCardPalette, summaryVariant: SummaryCardVariant) {
   const codeAge = calculateCodeAge(data.stats.languageUsage)
 
   return [
@@ -68,19 +68,23 @@ function getCards(data: GitHubData, profilePalette: ProfileCardPalette) {
       },
       { id: "git-money", title: "Git Money", content: <GitMoneyCard worth={data.gitMoney} /> },
     ] : []),
-    { id: "11", title: "Wrapped Summary", content: <ResultCard data={data} /> },
+    { id: "11", title: "Wrapped Summary", content: <ResultCard data={data} codeAge={codeAge?.age} variant={summaryVariant} /> },
     { id: "12", title: "Happy 2027", content: <ThanksCard /> },
   ]
 }
 
-export function WrapPageClient({ username, initialCard }: { username: string; initialCard: string }) {
+export function WrapPageClient({ username, initialCard, summaryVariant }: {
+  username: string
+  initialCard: string
+  summaryVariant: SummaryCardVariant
+}) {
   const [selectedCardId, setSelectedCardId] = useState(initialCard)
   const [isViewerOpen, setIsViewerOpen] = useState(false)
   const [wrapped, setWrapped] = useState<{ data: GitHubData; profilePalette: ProfileCardPalette } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
-  const cards = wrapped ? getCards(wrapped.data, wrapped.profilePalette) : []
+  const cards = wrapped ? getCards(wrapped.data, wrapped.profilePalette, summaryVariant) : []
   const totalCards = cards.length
   const currentCard = Math.max(0, cards.findIndex(({ id }) => id === selectedCardId))
   const activeCard = cards[currentCard]

@@ -1,3 +1,9 @@
+export const gitMoneyCurrency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+})
+
 type GitMoneyInput = {
   stars?: number | null
   commits?: number | null
