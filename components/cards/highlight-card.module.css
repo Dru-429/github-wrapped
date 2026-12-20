@@ -54,13 +54,13 @@
 
 /* The LOC card keeps its center open, with two ribbons bleeding off the edges. */
 [data-mode="numberhighlight_2"] .light {
-  background:
+  background: var(--number-highlight-2-glow,
     radial-gradient(ellipse 93% 50% at 113% -13%,
       transparent 61%, #20183d 67%, #46357b 74%, #5752b2 80%, #5c93ad 84%, #605483 88%, #8d5275 91%, transparent 100%),
     radial-gradient(ellipse 112% 49% at -19% 114%,
       transparent 59%, #261837 67%, #77516f 75%, #9c5f77 79%, #5e4597 85%, #37537e 91%, transparent 100%),
     radial-gradient(ellipse 53% 34% at 100% 0%, #233056, transparent 100%),
-    radial-gradient(ellipse 55% 29% at 0% 100%, #342140, transparent 100%);
+    radial-gradient(ellipse 55% 29% at 0% 100%, #342140, transparent 100%));
 }
 
 [data-mode="numberhighlight_4"] .light {

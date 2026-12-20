@@ -4,7 +4,7 @@ export interface GitHubUser {
   avatarUrl: string
   bio: string
   location: string
-  followers: number
+  followers?: number
   following: number
   profileUrl: string
   createdAt?: string
@@ -49,4 +49,5 @@ export interface GitHubStats {
 export interface GitHubData {
   user: GitHubUser
   stats: GitHubStats
+  gitMoney?: number | null
 }

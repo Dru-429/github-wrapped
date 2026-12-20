@@ -1,5 +1,6 @@
 import type { GitHubData, GitHubUser, GitHubStats, Repository, Language } from "./types"
 import { WRAPPED_YEAR } from "./constants"
+import { calculateGitMoney } from "./git-money"
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql"
 
@@ -12,6 +13,19 @@ type RepositoryData = {
   defaultBranchRef: { target: { history?: { totalCount: number } } } | null
 }
 
+type PublicRepositoryStars = {
+  totalCount: number
+  nodes: ({ id: string; stargazerCount: number } | null)[] | null
+  pageInfo: { hasNextPage: boolean; endCursor: string | null }
+}
+
+const publicRepositoryFilter = "first: 100, isFork: false, visibility: PUBLIC, ownerAffiliations: [OWNER], orderBy: {field: CREATED_AT, direction: ASC}"
+const publicRepositoryFields = `{
+  totalCount
+  nodes { id stargazerCount }
+  pageInfo { hasNextPage endCursor }
+}`
+
 type WrappedUserData = {
   name: string | null
   login: string
@@ -23,6 +37,7 @@ type WrappedUserData = {
   url: string
   createdAt: string
   repositories: { nodes: (RepositoryData | null)[] | null }
+  publicOriginalRepositories?: PublicRepositoryStars | null
   contributionsCollection: {
     contributionCalendar: { weeks: { contributionDays: ContributionDay[] }[] }
     totalCommitContributions: number
@@ -31,7 +46,11 @@ type WrappedUserData = {
   }
 }
 
-async function graphqlQuery<Result>(query: string, variables: Record<string, string>): Promise<Result> {
+async function graphqlQuery<Result>(
+  query: string,
+  variables: Record<string, string>,
+  optionalUserField?: string,
+): Promise<Result> {
   if (!process.env.GITHUB_TOKEN) {
     throw new Error("GITHUB_TOKEN environment variable is required for GraphQL queries")
   }
@@ -51,12 +70,63 @@ async function graphqlQuery<Result>(query: string, variables: Record<string, str
 
   const data = await response.json()
 
-  if (data.errors) {
-    console.error("[v0] GraphQL errors:", data.errors)
-    throw new Error(data.errors[0].message)
+  const errors: { message: string; path?: (string | number)[] }[] = data.errors ?? []
+  const requiredErrors = errors.filter(({ path }) =>
+    !optionalUserField || path?.[0] !== "user" || path[1] !== optionalUserField,
+  )
+
+  if (requiredErrors.length > 0) {
+    console.error("[v0] GraphQL errors:", requiredErrors)
+    throw new Error(requiredErrors[0].message)
+  }
+
+  if (errors.length > 0 && optionalUserField && data.data?.user) {
+    data.data.user[optionalUserField] = null
   }
 
   return data.data
+}
+
+async function getPublicRepositoryStars(username: string, firstPage?: PublicRepositoryStars | null): Promise<number | null> {
+  let page = firstPage
+  const totalCount = page?.totalCount
+  const repositories = new Set<string>()
+  const cursors = new Set<string>()
+  let stars = 0
+
+  while (page?.nodes && page.pageInfo) {
+    if (page.totalCount !== totalCount) return null
+
+    for (const repo of page.nodes) {
+      if (!repo?.id || repositories.has(repo.id) || !Number.isSafeInteger(repo.stargazerCount) || repo.stargazerCount < 0) {
+        return null
+      }
+      repositories.add(repo.id)
+      stars += repo.stargazerCount
+    }
+
+    if (page.pageInfo.hasNextPage === false) return repositories.size === totalCount ? stars : null
+
+    const after = page.pageInfo.endCursor
+    if (page.pageInfo.hasNextPage !== true || !after || cursors.has(after)) return null
+    cursors.add(after)
+
+    try {
+      const result = await graphqlQuery<{ user: { publicOriginalRepositories: PublicRepositoryStars | null } | null }>(`
+        query GetPublicRepositoryStars($userName: String!, $after: String!) {
+          user(login: $userName) {
+            publicOriginalRepositories: repositories(${publicRepositoryFilter}, after: $after) ${publicRepositoryFields}
+          }
+        }
+      `, { userName: username, after })
+      page = result.user?.publicOriginalRepositories
+    } catch (error) {
+      console.warn("Could not load public repository stars for Git Money:", error)
+      return null
+    }
+  }
+
+  return null
 }
 
 export async function fetchGitHubData(username: string): Promise<GitHubData> {
@@ -101,6 +171,7 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
           }
           url
           createdAt
+          publicOriginalRepositories: repositories(${publicRepositoryFilter}) ${publicRepositoryFields}
           repositories(first: 100, isFork: false, orderBy: {field: UPDATED_AT, direction: DESC}) {
             nodes {
               name
@@ -143,7 +214,7 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
       to,
       since: from,
       until: to,
-    })
+    }, "publicOriginalRepositories")
     const userData = result.user
 
     if (!userData) {
@@ -156,7 +227,7 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
       avatarUrl: userData.avatarUrl,
       bio: userData.bio || "",
       location: userData.location || "",
-      followers: userData.followers.totalCount,
+      followers: userData.followers?.totalCount,
       following: userData.following.totalCount,
       profileUrl: userData.url,
       createdAt: userData.createdAt,
@@ -165,7 +236,16 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
     // Process repositories and calculate stats
     const stats = calculateStats(userData, from.slice(0, 10), to.slice(0, 10))
 
-    return { user, stats }
+    const stars = await getPublicRepositoryStars(username, userData.publicOriginalRepositories)
+    const millisecondsPerYear = 365.2425 * 24 * 60 * 60 * 1000
+    const accountAge = (Date.parse(to) - Date.parse(userData.createdAt)) / millisecondsPerYear
+    const gitMoney = calculateGitMoney({
+      stars,
+      commits: stats.totalCommits,
+      followers: userData.followers?.totalCount,
+      accountAge,
+    })
+    return { user, stats, gitMoney }
   } catch (error) {
     console.error("[v0] Error fetching GitHub data:", error)
     throw error

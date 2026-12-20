@@ -6,6 +6,7 @@ import { getRandomProfileCardPalette, ProfileCard, type ProfileCardPalette } fro
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
 import { CodeAgeCard } from "@/components/cards/code-age-card"
+import { GitMoneyCard } from "@/components/cards/git-money-card"
 import { StatsCard } from "@/components/cards/stats-card"
 import { ActivityCard } from "@/components/cards/activity-card"
 import { TimelineCard } from "@/components/cards/timeline-card"
@@ -29,7 +30,7 @@ import styles from "./wrapped-card-viewer.module.css"
 function getCards(data: GitHubData, profilePalette: ProfileCardPalette) {
   const codeAge = calculateCodeAge(data.stats.languageUsage)
 
-  return [
+  const cards = [
     { id: "1", content: <ProfileCard data={data} palette={profilePalette} /> },
     { id: "2", content: <LOCCard data={data} /> },
     { id: "3", content: <TopLanguagesCard data={data} /> },
@@ -44,6 +45,12 @@ function getCards(data: GitHubData, profilePalette: ProfileCardPalette) {
     { id: "11", content: <ResultCard data={data} /> },
     { id: "12", content: <ThanksCard /> },
   ]
+
+  if (data.gitMoney != null) {
+    cards.splice(6, 0, { id: "git-money", content: <GitMoneyCard worth={data.gitMoney} /> })
+  }
+
+  return cards
 }
 
 export function WrapPageClient({ username, initialCard }: { username: string; initialCard: string }) {

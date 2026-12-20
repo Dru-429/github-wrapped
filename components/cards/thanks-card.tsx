@@ -6,19 +6,17 @@ export function ThanksCard() {
   return (
     <HighlightCard mode="numberhighlight_1" className={styles.card}>
       <div className={styles.story}>
-        <div className={styles.hero}>
-          <h2 className={styles.heading}>Thank You</h2>
-          <Image
-            src="/assets/thanksbg.png"
-            alt="Black Porsche 911 GT3 RS with red accents in profile"
-            width={1280}
-            height={720}
-            unoptimized
-            className={styles.car}
-          />
-        </div>
+        <h2 className={styles.heading}>Happy 2027</h2>
+        <Image
+          src="/assets/thanksbg.png"
+          alt="Red Porsche 911 GT3 RS in profile"
+          width={735}
+          height={461}
+          unoptimized
+          className={styles.car}
+        />
         <p className={styles.description}>
-          No matter <strong>early 80s</strong> to the <strong>early 2010s.</strong>
+          No matter how hard life went this year keep building and working until u got this <strong>SEXY PORSCHE 911 GT3 RS</strong> thanks using our site. <strong>See u in 2027.</strong>
         </p>
       </div>
     </HighlightCard>

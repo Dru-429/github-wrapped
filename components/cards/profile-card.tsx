@@ -80,7 +80,7 @@ export function ProfileCard({ data, palette }: { data: GitHubData; palette: Prof
           <dl className={styles.metrics}>
             <div className={styles.metric}>
               <dt>Followers</dt>
-              <dd>{user.followers.toLocaleString()}</dd>
+              <dd>{user.followers?.toLocaleString() ?? "–"}</dd>
             </div>
             <div className={styles.metric}>
               <dt>Following</dt>

@@ -5,10 +5,11 @@ export async function downloadWrappedCard(card: HTMLElement, cardNumber: number,
     backgroundColor: null,
     useCORS: true,
     scale: 2,
-    onclone: fitted ? (_, clonedCard) => {
+    onclone: (_, clonedCard) => {
+      clonedCard.setAttribute("data-wrapped-export", "")
       // Export at the card's natural size, without the viewer's viewport-fit transform.
-      clonedCard.parentElement?.style.setProperty("transform", "none")
-    } : undefined,
+      if (fitted) clonedCard.parentElement?.style.setProperty("transform", "none")
+    },
   })
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((image) => {
