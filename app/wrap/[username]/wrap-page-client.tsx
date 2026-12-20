@@ -5,12 +5,14 @@ import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, C
 import { getRandomProfileCardPalette, ProfileCard, type ProfileCardPalette } from "@/components/cards/profile-card"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
+import { CodeAgeCard } from "@/components/cards/code-age-card"
 import { StatsCard } from "@/components/cards/stats-card"
 import { ActivityCard } from "@/components/cards/activity-card"
 import { TimelineCard } from "@/components/cards/timeline-card"
 import { ThanksCard } from "@/components/cards/thanks-card"
 import { useRouter } from "next/navigation"
 import { WRAPPED_YEAR } from "@/lib/constants"
+import { calculateCodeAge } from "@/lib/code-age"
 import type { GitHubData } from "@/lib/types"
 import { LOCCard } from "@/components/cards/loc"
 import { CommitRaceCard } from "@/components/cards/commit-race-card"
@@ -24,17 +26,42 @@ import { WrappedCardViewer } from "./wrapped-card-viewer"
 import { downloadWrappedCard } from "./wrapped-card-export"
 import styles from "./wrapped-card-viewer.module.css"
 
-const totalCards = 12
+function getCards(data: GitHubData, profilePalette: ProfileCardPalette) {
+  const codeAge = calculateCodeAge(data.stats.languageUsage)
 
-export function WrapPageClient({ username, initialCard }: { username: string; initialCard: number }) {
-  const [currentCard, setCurrentCard] = useState(
-    Number.isInteger(initialCard) && initialCard >= 1 && initialCard <= totalCards ? initialCard - 1 : 0,
-  )
+  return [
+    { id: "1", content: <ProfileCard data={data} palette={profilePalette} /> },
+    { id: "2", content: <LOCCard data={data} /> },
+    { id: "3", content: <TopLanguagesCard data={data} /> },
+    ...(codeAge ? [{ id: "age", content: <CodeAgeCard result={codeAge} createdAt={data.user.createdAt} /> }] : []),
+    { id: "4", content: <CommitRaceCard data={data} /> },
+    { id: "5", content: <PlainTxt data={data} /> },
+    { id: "6", content: <TopReposCard data={data} /> },
+    { id: "7", content: <StatsCard data={data} /> },
+    { id: "8", content: <ActivityCard data={data} /> },
+    { id: "9", content: <PlainTxt2 /> },
+    { id: "10", content: <TimelineCard data={data} /> },
+    { id: "11", content: <ResultCard data={data} /> },
+    { id: "12", content: <ThanksCard /> },
+  ]
+}
+
+export function WrapPageClient({ username, initialCard }: { username: string; initialCard: string }) {
+  const [selectedCardId, setSelectedCardId] = useState(initialCard)
   const [isViewerOpen, setIsViewerOpen] = useState(false)
   const [wrapped, setWrapped] = useState<{ data: GitHubData; profilePalette: ProfileCardPalette } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const cards = wrapped ? getCards(wrapped.data, wrapped.profilePalette) : []
+  const totalCards = cards.length
+  const currentCard = Math.max(0, cards.findIndex(({ id }) => id === selectedCardId))
+  const activeCard = cards[currentCard]
+
+  const setCurrentCard = (index: number) => {
+    const nextCard = cards[index]
+    if (nextCard) setSelectedCardId(nextCard.id)
+  }
 
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [isDownloading, setIsDownloading] = useState(false)
@@ -79,15 +106,17 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
   }
 
   const handlePrevCard = () => {
-    setCurrentCard((prev) => (prev > 0 ? prev - 1 : totalCards - 1))
+    setCurrentCard(currentCard > 0 ? currentCard - 1 : totalCards - 1)
   }
 
   const handleNextCard = () => {
-    setCurrentCard((prev) => (prev < totalCards - 1 ? prev + 1 : 0))
+    setCurrentCard(currentCard < totalCards - 1 ? currentCard + 1 : 0)
   }
 
   const handleShare = (platform: "twitter" | "linkedin" | "copy") => {
-    const url = window.location.href
+    const link = new URL(window.location.href)
+    if (activeCard) link.searchParams.set("card", activeCard.id)
+    const url = link.href
     const text = `Check out my GitHub Wrap ${WRAPPED_YEAR}! 🎉`
 
     switch (platform) {
@@ -107,42 +136,6 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
         break
     }
   }
-
-  const renderCard = () => {
-    if (!wrapped) return null
-
-    const { data, profilePalette } = wrapped
-
-    switch (currentCard) {
-      case 0:
-        return <ProfileCard data={data} palette={profilePalette} />
-      case 1:
-        return <LOCCard data={data} />
-      case 2:
-        return <TopLanguagesCard data={data} />
-      case 3:
-        return <CommitRaceCard data={data} />
-      case 4:
-        return <PlainTxt data={data} />
-      case 5:
-        return <TopReposCard data={data} />
-      case 6:
-        return <StatsCard data={data} />
-      case 7:
-        return <ActivityCard data={data} />
-      case 8:
-        return <PlainTxt2 />
-      case 9:
-        return <TimelineCard data={data} />
-      case 10:
-        return <ResultCard data={data} />
-      case 11:
-        return <ThanksCard />
-      default:
-        return null
-    }
-  }
-
 
   return (
     <div className={`bg-grid min-h-screen bg-background pb-20 ${styles.page}`}>
@@ -213,9 +206,9 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
 
                     {/* Navigation Dots */}
                     <div className='flex items-center justify-center gap-2 flex-wrap'>
-                      {Array.from({ length: totalCards }).map((_, index) => (
+                      {cards.map(({ id }, index) => (
                         <button
-                          key={index}
+                          key={id}
                           onClick={() => setCurrentCard(index)}
                           className={`h-3 transition-all border-2 border-ink shadow-[2px_2px_0_0_rgba(0,0,0,1)] ${index === currentCard
                             ? 'bg-[var(--lime)] w-8'
@@ -271,7 +264,7 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
               <div className='w-full lg:w-[65%] flex items-center justify-center bg-zinc-900 p-4 md:p-10 boxy relative overflow-hidden'>
                 <div className="absolute inset-0" style={{ backgroundImage: "url('/bg.png')", backgroundSize: 'contain' }}></div>
                 <div className='w-full max-w-md flex items-center justify-center relative z-10' ref={cardRef}>
-                  {renderCard()}
+                  {activeCard?.content}
                 </div>
                 <button
                   type="button"
@@ -293,14 +286,15 @@ export function WrapPageClient({ username, initialCard }: { username: string; in
           </div>
         )}
       </main>
-      {isViewerOpen && (
+      {isViewerOpen && activeCard && (
         <WrappedCardViewer
           currentCard={currentCard}
+          shareCardId={activeCard.id}
           totalCards={totalCards}
           onNavigate={setCurrentCard}
           onClose={() => setIsViewerOpen(false)}
         >
-          {renderCard()}
+          {activeCard.content}
         </WrappedCardViewer>
       )}
     </div>

@@ -14,7 +14,10 @@
   color: #f3f3f1;
 }
 
-.card[data-mode="numberhighlight_1"],
+.card[data-mode="numberhighlight_1"] {
+  --accent: var(--number-highlight-accent, #c3e966);
+}
+
 .card[data-mode="sentencehighlight_1"] {
   --accent: #c3e966;
 }
@@ -284,6 +287,14 @@
   color: #e4e0ec;
   font-size: clamp(0.6875rem, 3.8cqw, 0.9375rem);
   line-height: 1.45;
+  text-wrap: balance;
+}
+
+.supportingText {
+  margin-top: 4cqw;
+  color: #c9c1df;
+  font-size: clamp(0.625rem, 3.2cqw, 0.8125rem);
+  line-height: 1.35;
   text-wrap: balance;
 }
 

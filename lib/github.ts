@@ -21,6 +21,7 @@ type WrappedUserData = {
   followers: { totalCount: number }
   following: { totalCount: number }
   url: string
+  createdAt: string
   repositories: { nodes: (RepositoryData | null)[] | null }
   contributionsCollection: {
     contributionCalendar: { weeks: { contributionDays: ContributionDay[] }[] }
@@ -99,6 +100,7 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
             totalCount
           }
           url
+          createdAt
           repositories(first: 100, isFork: false, orderBy: {field: UPDATED_AT, direction: DESC}) {
             nodes {
               name
@@ -157,6 +159,7 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
       followers: userData.followers.totalCount,
       following: userData.following.totalCount,
       profileUrl: userData.url,
+      createdAt: userData.createdAt,
     }
 
     // Process repositories and calculate stats
@@ -174,7 +177,7 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
   const contributions = userData.contributionsCollection
 
   let repoCommitCount = 0
-  const languageCounts: Record<string, number> = {}
+  const languageCounts: Record<string, number> = Object.create(null)
   const repoCommits: Repository[] = []
   const monthlyCommits: number[] = new Array(12).fill(0)
   const weekdayCommits: number[] = new Array(7).fill(0)
@@ -253,6 +256,7 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
     currentStreak,
     topRepos,
     topLanguages,
+    languageUsage: languageCounts,
     percentile: Math.min(99, Math.floor((contributions.totalCommitContributions / 100) * 10)),
     seasonalData: {
       Q1,

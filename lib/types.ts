@@ -7,6 +7,7 @@ export interface GitHubUser {
   followers: number
   following: number
   profileUrl: string
+  createdAt?: string
 }
 
 export interface Repository {
@@ -34,6 +35,7 @@ export interface GitHubStats {
   currentStreak: number
   topRepos: Repository[]
   topLanguages: Language[]
+  languageUsage?: Record<string, number>
   percentile: number
   seasonalData: SeasonalData
   monthlyCommits?: number[] // Added for chart data

@@ -62,5 +62,5 @@ export async function generateMetadata({
 export default async function WrapPage({ params, searchParams }: Props) {
   const [{ username }, { card }] = await Promise.all([params, searchParams])
 
-  return <WrapPageClient username={username} initialCard={typeof card === "string" ? Number(card) : 1} />
+  return <WrapPageClient username={username} initialCard={typeof card === "string" ? card : "1"} />
 }

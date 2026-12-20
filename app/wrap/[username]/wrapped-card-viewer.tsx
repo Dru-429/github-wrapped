@@ -64,13 +64,14 @@ function useModal(ref: RefObject<HTMLDialogElement | null>) {
 
 type ViewerProps = {
   currentCard: number
+  shareCardId: string
   totalCards: number
   onNavigate: (index: number) => void
   onClose: () => void
   children: ReactNode
 }
 
-export function WrappedCardViewer({ currentCard, totalCards, onNavigate, onClose, children }: ViewerProps) {
+export function WrappedCardViewer({ currentCard, shareCardId, totalCards, onNavigate, onClose, children }: ViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -134,7 +135,7 @@ export function WrappedCardViewer({ currentCard, totalCards, onNavigate, onClose
 
   const share = async () => {
     const link = new URL(window.location.href)
-    link.searchParams.set("card", String(currentCard + 1))
+    link.searchParams.set("card", shareCardId)
     const url = link.href
     setFeedback(null)
     setSharing(true)
