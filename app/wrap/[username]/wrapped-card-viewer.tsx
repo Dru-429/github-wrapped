@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react"
 import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react"
-import { ChevronUp, Download, Share2, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronUp, Download, Share2, X } from "lucide-react"
 import { downloadWrappedCard } from "./wrapped-card-export"
 import styles from "./wrapped-card-viewer.module.css"
 
@@ -94,7 +94,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
 
     const fitCard = () => {
       const scale = Math.max(0, Math.min(1, (stage.clientWidth - 16) / card.offsetWidth, (stage.clientHeight - 16) / card.offsetHeight))
-      position.style.setProperty("--card-scale", String(scale))
+      stage.style.setProperty("--card-scale", String(scale))
     }
     fitCard()
     const observer = new ResizeObserver(fitCard)
@@ -194,6 +194,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           <button type="button" className={`boxy-sm bg-cream text-ink ${styles.iconButton}`} aria-label="Close fullscreen" onClick={onClose}>
             <X size={22} aria-hidden="true" />
           </button>
+          <p className={styles.cardCount} aria-hidden="true">{currentCard + 1} / {totalCards}</p>
           <div className={styles.actions}>
             <button
               type="button"
@@ -219,11 +220,11 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
         )}
       </header>
 
-      <div className={styles.stage} ref={stageRef} {...cardGestures}>
+      <div className={styles.stage} ref={stageRef}>
         <div className={styles.cardPosition} key={currentCard}>
           <div className={`${styles.card} ${styles.cardShadow}`} ref={cardRef}>{children}</div>
         </div>
-        <div className={styles.tapZones}>
+        <div className={styles.tapZones} {...cardGestures}>
           <button
             type="button"
             aria-label="Previous card"
@@ -237,6 +238,24 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
             onClick={() => navigate(1)}
           />
         </div>
+        <button
+          type="button"
+          className={`${styles.navigation} ${styles.previous}`}
+          aria-label="Previous card"
+          disabled={currentCard === 0}
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft size={22} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={`${styles.navigation} ${styles.next}`}
+          aria-label="Next card"
+          disabled={currentCard === totalCards - 1}
+          onClick={() => navigate(1)}
+        >
+          <ArrowRight size={22} aria-hidden="true" />
+        </button>
       </div>
 
       <button

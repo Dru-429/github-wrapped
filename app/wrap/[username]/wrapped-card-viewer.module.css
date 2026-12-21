@@ -12,7 +12,7 @@
 }
 
 .openViewer {
-  display: none;
+  display: inline-flex;
   position: absolute;
   z-index: 20;
   top: 0.625rem;
@@ -23,12 +23,6 @@
   padding-inline: 0.875rem;
   font-size: 0.8125rem;
   font-weight: 700;
-}
-
-@media (width < 48rem), (orientation: landscape) and (height < 32rem) and (pointer: coarse) {
-  .openViewer {
-    display: inline-flex;
-  }
 }
 
 :global(html):has(.viewer[open]) {
@@ -107,6 +101,12 @@
   gap: 12px;
 }
 
+.cardCount {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .iconButton {
   display: grid;
   width: 46px;
@@ -125,6 +125,7 @@
 .iconButton:focus-visible,
 .menuTrigger:focus-visible span,
 .tapZones button:focus-visible,
+.navigation:focus-visible,
 .feedback input:focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 3px;
@@ -186,6 +187,10 @@
 
 .tapZones button:focus-visible {
   outline-offset: -3px;
+}
+
+.navigation {
+  display: none;
 }
 
 .menuTrigger {
@@ -289,6 +294,52 @@
 .sheetCards button:focus-visible {
   outline: 2px solid var(--nuit);
   outline-offset: -2px;
+}
+
+@media (width >= 48rem) and (pointer: fine), (width >= 48rem) and (height >= 32rem) {
+  .viewer {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 20px max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
+    background: #0b0b0d;
+  }
+
+  .header {
+    padding-bottom: 16px;
+  }
+
+  .menuTrigger,
+  .tapZones {
+    display: none;
+  }
+
+  .navigation {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1px solid rgb(255 255 255 / 65%);
+    border-radius: 50%;
+    color: var(--cream);
+  }
+
+  .navigation:hover:not(:disabled) {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  .navigation:disabled {
+    opacity: 0.3;
+  }
+
+  .previous {
+    right: calc(50% + 214px * var(--card-scale, 0) + 24px);
+  }
+
+  .next {
+    left: calc(50% + 214px * var(--card-scale, 0) + 24px);
+  }
 }
 
 @keyframes card-in {
