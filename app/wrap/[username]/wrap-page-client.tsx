@@ -294,7 +294,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
               {/* Right side: Card Display */}
               <div className='w-full lg:w-[65%] flex items-center justify-center bg-zinc-900 p-4 md:p-10 boxy relative overflow-hidden'>
                 <div className="absolute inset-0" style={{ backgroundImage: "url('/bg.png')", backgroundSize: 'contain' }}></div>
-                <div className='w-full max-w-md flex items-center justify-center relative z-10' ref={cardRef}>
+                <div className={`w-full max-w-md flex items-center justify-center relative z-10 ${styles.cardShadow}`} ref={cardRef}>
                   {activeCard?.content}
                 </div>
                 <button

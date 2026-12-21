@@ -3,6 +3,14 @@
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
+.cardShadow {
+  filter: drop-shadow(8px 8px 0 #101010);
+}
+
+.cardShadow[data-wrapped-export] {
+  filter: none;
+}
+
 .openViewer {
   display: none;
   position: absolute;

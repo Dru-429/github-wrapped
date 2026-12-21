@@ -93,7 +93,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
     if (!stage || !card || !position) return
 
     const fitCard = () => {
-      const scale = Math.min(1, stage.clientWidth / card.offsetWidth, stage.clientHeight / card.offsetHeight)
+      const scale = Math.max(0, Math.min(1, (stage.clientWidth - 16) / card.offsetWidth, (stage.clientHeight - 16) / card.offsetHeight))
       position.style.setProperty("--card-scale", String(scale))
     }
     fitCard()
@@ -221,7 +221,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
 
       <div className={styles.stage} ref={stageRef} {...cardGestures}>
         <div className={styles.cardPosition} key={currentCard}>
-          <div className={styles.card} ref={cardRef}>{children}</div>
+          <div className={`${styles.card} ${styles.cardShadow}`} ref={cardRef}>{children}</div>
         </div>
         <div className={styles.tapZones}>
           <button
