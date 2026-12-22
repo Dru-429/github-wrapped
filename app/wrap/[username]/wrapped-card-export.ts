@@ -11,9 +11,10 @@ export async function downloadWrappedCard(card: HTMLElement, cardNumber: number,
     backgroundColor: null,
     useCORS: true,
     scale: 2,
+    ...(fitted && { width: card.offsetWidth, height: card.offsetHeight }),
     onclone: (_, clonedCard) => {
       clonedCard.setAttribute("data-wrapped-export", "")
-      // Export at the card's natural size, without the viewer's viewport-fit transform.
+      // Keep the fixed story frame and remove only its viewport transform.
       if (fitted) clonedCard.parentElement?.style.setProperty("transform", "none")
       fitWrappedText(clonedCard)
     },

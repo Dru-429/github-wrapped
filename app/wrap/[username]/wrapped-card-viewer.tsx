@@ -1,12 +1,13 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
 import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react"
-import { ArrowLeft, ArrowRight, ChevronUp, Download, Share2, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronUp, Download, Pause, Play, Share2, X } from "lucide-react"
 import { downloadWrappedCard } from "./wrapped-card-export"
 import styles from "./wrapped-card-viewer.module.css"
 
 type Direction = "left" | "right" | "up" | "down"
+const cardDurationMs = 7000
 
 function useSwipe(onSwipe: (direction: Direction) => void, onTap?: (event: PointerEvent<HTMLElement>) => void) {
   const start = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null)
@@ -82,6 +83,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
   const [menuOpen, setMenuOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [playing, setPlaying] = useState(true)
   const [feedback, setFeedback] = useState<{ card: number; message: string; url?: string } | null>(null)
   const totalCards = cards.length
 
@@ -89,11 +91,14 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
   useLayoutEffect(() => {
     const stage = stageRef.current
     const card = cardRef.current
-    const position = card?.parentElement
-    if (!stage || !card || !position) return
+    if (!stage || !card) return
 
     const fitCard = () => {
-      const scale = Math.max(0, Math.min(1, (stage.clientWidth - 16) / card.offsetWidth, (stage.clientHeight - 16) / card.offsetHeight))
+      const gutter = Number.parseFloat(getComputedStyle(stage).getPropertyValue("--story-horizontal-gutter"))
+      const scale = Math.max(0, Math.min(
+        (stage.clientWidth - gutter) / card.offsetWidth,
+        (stage.clientHeight - 16) / card.offsetHeight,
+      ))
       stage.style.setProperty("--card-scale", String(scale))
     }
     fitCard()
@@ -104,12 +109,29 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
   }, [currentCard])
 
   const navigateTo = (next: number) => {
-    if (next === currentCard || next < 0 || next >= totalCards) return
+    if (downloading || next === currentCard || next < 0 || next >= totalCards) return
     setViewed((previous) => new Set(previous).add(next))
     setFeedback(null)
     onNavigate(next)
   }
-  const navigate = (step: -1 | 1) => navigateTo(currentCard + step)
+  const navigate = (step: -1 | 1) => navigateTo((currentCard + step + totalCards) % totalCards)
+  const advance = useEffectEvent(() => navigate(1))
+
+  useEffect(() => {
+    if (!playing || menuOpen || downloading || sharing || totalCards < 2) return
+
+    let timer: number | undefined
+    const schedule = () => {
+      window.clearTimeout(timer)
+      if (!document.hidden) timer = window.setTimeout(advance, cardDurationMs)
+    }
+    schedule()
+    document.addEventListener("visibilitychange", schedule)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener("visibilitychange", schedule)
+    }
+  }, [currentCard, playing, menuOpen, downloading, sharing, totalCards])
 
   const cardGestures = useSwipe((direction) => {
     if (direction === "left") navigate(1)
@@ -198,6 +220,15 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           <div className={styles.actions}>
             <button
               type="button"
+              className={`boxy-sm bg-cream text-ink ${styles.iconButton}`}
+              aria-label={playing ? "Pause autoplay" : "Resume autoplay"}
+              disabled={totalCards < 2}
+              onClick={() => setPlaying((previous) => !previous)}
+            >
+              {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
               className={`boxy-sm bg-lime text-ink ${styles.iconButton}`}
               aria-label={downloading ? "Downloading card" : "Download card"}
               disabled={downloading}
@@ -228,13 +259,13 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           <button
             type="button"
             aria-label="Previous card"
-            aria-disabled={currentCard === 0}
+            disabled={totalCards < 2 || downloading}
             onClick={() => navigate(-1)}
           />
           <button
             type="button"
             aria-label="Next card"
-            aria-disabled={currentCard === totalCards - 1}
+            disabled={totalCards < 2 || downloading}
             onClick={() => navigate(1)}
           />
         </div>
@@ -242,7 +273,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           type="button"
           className={`${styles.navigation} ${styles.previous}`}
           aria-label="Previous card"
-          disabled={currentCard === 0}
+          disabled={totalCards < 2 || downloading}
           onClick={() => navigate(-1)}
         >
           <ArrowLeft size={22} aria-hidden="true" />
@@ -251,7 +282,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           type="button"
           className={`${styles.navigation} ${styles.next}`}
           aria-label="Next card"
-          disabled={currentCard === totalCards - 1}
+          disabled={totalCards < 2 || downloading}
           onClick={() => navigate(1)}
         >
           <ArrowRight size={22} aria-hidden="true" />

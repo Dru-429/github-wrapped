@@ -169,7 +169,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
   }
 
   return (
-    <div className={`bg-grid min-h-screen bg-background pb-20 ${styles.page}`}>
+    <div className={`bg-grid min-h-screen bg-background pb-20 [&_button:not(:disabled)]:cursor-pointer ${styles.page}`}>
       {/* Navbar */}
       <Navbar />
 

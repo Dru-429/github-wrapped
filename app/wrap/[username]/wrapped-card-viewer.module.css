@@ -156,6 +156,8 @@
 }
 
 .stage {
+  --story-width: 432px;
+  --story-horizontal-gutter: 16px;
   position: relative;
   min-height: 0;
   touch-action: none;
@@ -165,12 +167,19 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(var(--card-scale, 0));
+  transform: translate(-50%, -50%) scale(var(--card-scale, 1));
   animation: card-in 160ms ease-out;
 }
 
 .card {
-  width: 428px;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  width: var(--story-width);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #191919;
 }
 
 .tapZones {
@@ -297,6 +306,10 @@
 }
 
 @media (width >= 48rem) and (pointer: fine), (width >= 48rem) and (height >= 32rem) {
+  .stage {
+    --story-horizontal-gutter: 168px;
+  }
+
   .viewer {
     grid-template-rows: auto minmax(0, 1fr);
     padding: 20px max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
@@ -334,11 +347,11 @@
   }
 
   .previous {
-    right: calc(50% + 214px * var(--card-scale, 0) + 24px);
+    right: calc(50% + var(--story-width) / 2 * var(--card-scale, 1) + 24px);
   }
 
   .next {
-    left: calc(50% + 214px * var(--card-scale, 0) + 24px);
+    left: calc(50% + var(--story-width) / 2 * var(--card-scale, 1) + 24px);
   }
 }
 

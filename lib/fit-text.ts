@@ -2,16 +2,18 @@ function measureText(container: HTMLElement) {
   const value = container.firstElementChild as HTMLElement | null
   if (!value) return
 
-  const available = container.getBoundingClientRect().width
+  const available = container.offsetWidth
   const view = container.ownerDocument.defaultView
-  if (available <= 0.5 || !view) return
+  const displayedWidth = container.getBoundingClientRect().width
+  if (available <= 0.5 || displayedWidth <= 0 || !view) return
 
   value.style.removeProperty("font-size")
   const rendered = value.getBoundingClientRect().width
-  if (rendered <= available) return
+  if (rendered <= displayedWidth) return
 
   const baseSize = Number.parseFloat(view.getComputedStyle(container).fontSize)
-  return Math.floor(baseSize * (available - 0.5) / rendered * 100) / 100
+  const scale = displayedWidth / available
+  return Math.floor(baseSize * (displayedWidth - 0.5 * scale) / rendered * 100) / 100
 }
 
 function fitTarget(target: HTMLElement) {
