@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
-import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize } from "lucide-react"
+import { useState, useEffect, useRef, type MouseEvent } from "react"
+import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize, Play } from "lucide-react"
 import { getRandomProfileCardPalette, ProfileCard, type ProfileCardPalette } from "@/components/cards/profile-card"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
@@ -97,6 +97,11 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [isDownloading, setIsDownloading] = useState(false)
 
+  const openViewer = (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.focus({ preventScroll: true })
+    setIsViewerOpen(true)
+  }
+
   const handleDownload = async () => {
     if (!cardRef.current) return
     setIsDownloading(true)
@@ -173,7 +178,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
       {/* Navbar */}
       <Navbar />
 
-      <main className='container mx-auto px-4 py-8 md:py-12 relative max-w-7xl'>
+      <main className='container mx-auto md:px-4 py-8 md:py-12 relative max-w-7xl'>
         {isLoading && (
           <div className='flex flex-col items-center justify-center min-h-[60vh] space-y-6'>
             <Image
@@ -212,7 +217,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
 
                 <div className='flex flex-col gap-6 w-full'>
                   {/* Pagination Controls */}
-                  <div className='boxy bg-[var(--cream)] p-5 flex flex-col gap-5 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'>
+                  <div className='boxy bg-[var(--cream)] p-5 hidden md:flex flex-col gap-5 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'>
                     <div className='flex items-center justify-between'>
                       <button
                         onClick={handlePrevCard}
@@ -250,6 +255,16 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                       ))}
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={openViewer}
+                    className="boxy-sm flex w-full items-center justify-center gap-2 border-2 border-black bg-lime px-5 py-3 text-lg font-black uppercase tracking-wider text-ink shadow-[4px_4px_0_0_rgba(0,0,0,1)] active:translate-y-0.5 md:hidden"
+                    aria-label="Play Wrapped fullscreen"
+                  >
+                    <Play size={20} aria-hidden="true" />
+                    Play
+                  </button>
 
                   {/* Action Buttons */}
                   <div className='flex flex-row md:flex-col gap-3 md:gap-4 w-full'>
@@ -297,12 +312,10 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                 <div className={`w-full max-w-md flex items-center justify-center relative z-10 ${styles.cardShadow}`} ref={cardRef}>
                   {activeCard?.content}
                 </div>
+                <div className="pointer-events-none absolute inset-0 z-[15] bg-zinc-950/30 backdrop-blur-lg md:hidden" aria-hidden="true" />
                 <button
                   type="button"
-                  onClick={(event) => {
-                    event.currentTarget.focus({ preventScroll: true })
-                    setIsViewerOpen(true)
-                  }}
+                  onClick={openViewer}
                   className={`boxy-sm bg-cream text-ink ${styles.openViewer}`}
                   aria-label="Open card fullscreen"
                 >
@@ -339,7 +352,7 @@ function Navbar() {
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className='boxy flex items-center justify-between px-4 py-3 md:px-6 md:py-4 mx-auto max-w-7xl mt-5'
+      className='boxy flex items-center justify-between px-4 md:px-6 md:py-4 mx-auto max-w-7xl mt-5'
     >
       <div className='flex items-center gap-4'>
         <button
