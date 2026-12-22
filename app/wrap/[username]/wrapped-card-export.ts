@@ -14,8 +14,16 @@ export async function downloadWrappedCard(card: HTMLElement, cardNumber: number,
     ...(fitted && { width: card.offsetWidth, height: card.offsetHeight }),
     onclone: (_, clonedCard) => {
       clonedCard.setAttribute("data-wrapped-export", "")
-      // Keep the fixed story frame and remove only its viewport transform.
-      if (fitted) clonedCard.parentElement?.style.setProperty("transform", "none")
+      const layer = clonedCard.parentElement
+      if (layer?.hasAttribute("data-carousel-layer")) {
+        layer.style.transform = "none"
+        layer.style.opacity = "1"
+        layer.style.visibility = "visible"
+        if (fitted) {
+          layer.style.inset = "0 auto auto 0"
+          layer.parentElement?.style.setProperty("overflow", "visible")
+        }
+      }
       fitWrappedText(clonedCard)
     },
   })

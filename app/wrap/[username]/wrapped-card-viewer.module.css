@@ -192,8 +192,29 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(var(--card-scale, 1));
-  animation: card-in 160ms ease-out;
+  pointer-events: none;
+}
+
+.storyViewport {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: calc(var(--story-width) * var(--card-scale, 1) + 16px);
+  transform: translateX(-50%);
+  overflow-x: hidden;
+  pointer-events: none;
+}
+
+.previewPosition {
+  width: 100%;
+}
+
+.previewPosition[inert] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  pointer-events: none;
 }
 
 .card {
@@ -353,7 +374,7 @@
   }
 
   .menuTrigger,
-  .tapZones {
+  .tapZones button {
     display: none;
   }
 
@@ -388,18 +409,12 @@
   }
 }
 
-@keyframes card-in {
-  from { opacity: 0.72; }
-  to { opacity: 1; }
-}
-
 @keyframes sheet-in {
   from { transform: translateY(24px); opacity: 0.72; }
   to { transform: translateY(0); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cardPosition,
   .sheet {
     animation: none;
   }

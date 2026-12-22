@@ -24,7 +24,8 @@ import ResultCard, { type SummaryCardVariant } from "@/components/cards/Result"
 import { motion } from 'framer-motion'
 import Image from "next/image"
 import Footer from "@/components/landing_ui/Footer";
-import { WrappedCardViewer } from "./wrapped-card-viewer"
+import { CardLayer, WrappedCardViewer } from "./wrapped-card-viewer"
+import { useCardAutoplay, useCardMotion } from "./wrapped-card-motion"
 import { downloadWrappedCard } from "./wrapped-card-export"
 import styles from "./wrapped-card-viewer.module.css"
 
@@ -96,6 +97,8 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
 
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [isDownloading, setIsDownloading] = useState(false)
+  const preview = useCardMotion(currentCard, totalCards, setCurrentCard, isDownloading)
+  useCardAutoplay(currentCard, totalCards > 1 && !isViewerOpen && !isDownloading && !isLoading && !error, preview, { desktopOnly: true })
 
   const openViewer = (event: MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus({ preventScroll: true })
@@ -142,11 +145,11 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
   }
 
   const handlePrevCard = () => {
-    setCurrentCard(currentCard > 0 ? currentCard - 1 : totalCards - 1)
+    preview.step(-1)
   }
 
   const handleNextCard = () => {
-    setCurrentCard(currentCard < totalCards - 1 ? currentCard + 1 : 0)
+    preview.step(1)
   }
 
   const handleShare = (platform: "twitter" | "linkedin" | "copy") => {
@@ -221,6 +224,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                     <div className='flex items-center justify-between'>
                       <button
                         onClick={handlePrevCard}
+                        disabled={totalCards < 2 || isDownloading}
                         className='boxy-sm bg-white p-3 transition-transform hover:-translate-x-1 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'
                         aria-label='Previous card'
                       >
@@ -233,6 +237,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                       </div>
                       <button
                         onClick={handleNextCard}
+                        disabled={totalCards < 2 || isDownloading}
                         className='boxy-sm bg-white p-3 transition-transform hover:translate-x-1 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'
                         aria-label='Next card'
                       >
@@ -245,7 +250,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                       {cards.map(({ id, title }, index) => (
                         <button
                           key={id}
-                          onClick={() => setCurrentCard(index)}
+                          onClick={() => preview.select(index)}
                           className={`h-3 transition-all border-2 border-ink shadow-[2px_2px_0_0_rgba(0,0,0,1)] ${index === currentCard
                             ? 'bg-[var(--lime)] w-8'
                             : 'bg-white w-3 hover:bg-[var(--lime)]'
@@ -309,8 +314,18 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
               {/* Right side: Card Display */}
               <div className='w-full lg:w-[65%] flex items-center justify-center bg-zinc-900 p-4 md:p-10 boxy relative overflow-hidden'>
                 <div className="absolute inset-0" style={{ backgroundImage: "url('/bg.png')", backgroundSize: 'contain' }}></div>
-                <div className={`w-full max-w-md flex items-center justify-center relative z-10 ${styles.cardShadow}`} ref={cardRef}>
-                  {activeCard?.content}
+                <div className="relative z-10 w-full max-w-[416px] overflow-x-hidden px-2 pb-2">
+                  <div className="relative">
+                    {cards.map(({ id, content }, index) => {
+                      const slot = preview.slotFor(index)
+                      if (Math.abs(slot - preview.anchor) > 1 && index !== currentCard) return null
+                      return (
+                        <CardLayer key={id} position={preview.position} index={slot} activeRef={index === currentCard ? cardRef : undefined} preview>
+                          {content}
+                        </CardLayer>
+                      )
+                    })}
+                  </div>
                 </div>
                 <div className="pointer-events-none absolute inset-0 z-[15] bg-zinc-950/30 backdrop-blur-lg md:hidden" aria-hidden="true" />
                 <button
@@ -337,9 +352,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
           cards={cards}
           onNavigate={setCurrentCard}
           onClose={() => setIsViewerOpen(false)}
-        >
-          {activeCard.content}
-        </WrappedCardViewer>
+        />
       )}
     </div>
   )

@@ -1,13 +1,14 @@
 "use client"
 
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react"
+import { motion, useTransform, type MotionValue } from "framer-motion"
 import { ChevronLeft, ChevronRight, ChevronUp, Download, Share2, X } from "lucide-react"
 import { downloadWrappedCard } from "./wrapped-card-export"
+import { useCardAutoplay, useCardMotion } from "./wrapped-card-motion"
 import styles from "./wrapped-card-viewer.module.css"
 
 type Direction = "left" | "right" | "up" | "down"
-const cardDurationMs = 7000
 
 function useSwipe(onSwipe: (direction: Direction) => void, onTap?: (event: PointerEvent<HTMLElement>) => void) {
   const start = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null)
@@ -64,21 +65,51 @@ function useModal(ref: RefObject<HTMLDialogElement | null>) {
 }
 
 type CardMenuItem = { id: string; title: string }
+type ViewerCard = CardMenuItem & { content: ReactNode }
 
 type ViewerProps = {
   currentCard: number
   shareCardId: string
-  cards: readonly CardMenuItem[]
+  cards: readonly ViewerCard[]
   onNavigate: (index: number) => void
   onClose: () => void
-  children: ReactNode
 }
 
-export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate, onClose, children }: ViewerProps) {
+export function CardLayer({ position, index, activeRef, children, preview = false }: {
+  position: MotionValue<number>
+  index: number
+  activeRef?: RefObject<HTMLDivElement | null>
+  children: ReactNode
+  preview?: boolean
+}) {
+  const transform = useTransform(position, (value) => {
+    const offset = index - value
+    const scale = 1 - 0.06 * Math.min(1, Math.abs(offset))
+    const fit = preview ? "" : "translate(-50%, -50%) scale(var(--card-scale, 1)) "
+    return `${fit}translateX(${offset * 100}%) scale(${scale})`
+  })
+  const opacity = useTransform(position, (value) => 1 - 0.35 * Math.min(1, Math.abs(index - value)))
+  const visibility = useTransform(position, (value) => Math.abs(index - value) < 0.999 ? "visible" : "hidden")
+
+  return (
+    <motion.div
+      className={preview ? styles.previewPosition : styles.cardPosition}
+      style={{ transform, opacity, visibility }}
+      inert={!activeRef}
+      data-carousel-layer
+    >
+      <div className={preview ? styles.cardShadow : `${styles.card} ${styles.cardShadow}`} ref={activeRef} data-carousel-card={activeRef ? "" : undefined}>
+        {children}
+      </div>
+    </motion.div>
+  )
+}
+
+export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate, onClose }: ViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
-  const progressFillRef = useRef<HTMLSpanElement>(null)
+  const progressRef = useRef<HTMLSpanElement>(null)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const [viewed, setViewed] = useState(() => new Set([currentCard]))
   const [menuOpen, setMenuOpen] = useState(false)
@@ -108,44 +139,14 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
     return () => observer.disconnect()
   }, [currentCard])
 
-  const navigateTo = (next: number) => {
-    if (downloading || next === currentCard || next < 0 || next >= totalCards) return
+  const carousel = useCardMotion(currentCard, totalCards, (next) => {
     setViewed((previous) => new Set(previous).add(next))
     setFeedback(null)
     onNavigate(next)
-  }
-  const navigate = (step: -1 | 1) => navigateTo((currentCard + step + totalCards) % totalCards)
-  const advance = useEffectEvent(() => navigate(1))
-
-  useEffect(() => {
-    const fill = progressFillRef.current
-    if (!fill || menuOpen || downloading || sharing || totalCards < 2) return
-
-    const progress = fill.animate(
-      [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-      { duration: cardDurationMs, fill: "forwards" },
-    )
-    progress.onfinish = () => advance()
-    const syncVisibility = () => {
-      if (document.hidden) progress.pause()
-      else if (progress.playState === "paused") progress.play()
-    }
-    syncVisibility()
-    document.addEventListener("visibilitychange", syncVisibility)
-    return () => {
-      progress.onfinish = null
-      progress.cancel()
-      document.removeEventListener("visibilitychange", syncVisibility)
-    }
-  }, [currentCard, menuOpen, downloading, sharing, totalCards])
-
-  const cardGestures = useSwipe((direction) => {
-    if (direction === "left") navigate(1)
-    if (direction === "right") navigate(-1)
-  }, (event) => {
-    const stage = event.currentTarget.getBoundingClientRect()
-    navigate(event.clientX < stage.left + stage.width / 2 ? -1 : 1)
-  })
+  }, downloading)
+  const autoplay = totalCards > 1 && !menuOpen && !downloading && !sharing
+  useCardAutoplay(currentCard, autoplay, carousel, { progressRef })
+  const navigate = carousel.step
   const menuGestures = useSwipe((direction) => {
     if (direction === "up") setMenuOpen(true)
   }, () => setMenuOpen(true))
@@ -215,7 +216,9 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
               key={id}
               data-state={index === currentCard ? "current" : viewed.has(index) ? "viewed" : "upcoming"}
             >
-              {index === currentCard && <span className={styles.progressFill} ref={progressFillRef} />}
+              {index === currentCard && autoplay && (
+                <span className={styles.progressFill} ref={progressRef} />
+              )}
             </span>
           ))}
         </div>
@@ -250,20 +253,30 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
       </header>
 
       <div className={styles.stage} ref={stageRef}>
-        <div className={styles.cardPosition} key={currentCard}>
-          <div className={`${styles.card} ${styles.cardShadow}`} ref={cardRef}>{children}</div>
+        <div className={styles.storyViewport}>
+          {cards.map(({ id, content }, index) => {
+            const slot = carousel.slotFor(index)
+            if (Math.abs(slot - carousel.anchor) > 1 && index !== currentCard) return null
+            return (
+              <CardLayer key={id} position={carousel.position} index={slot} activeRef={index === currentCard ? cardRef : undefined}>
+                {content}
+              </CardLayer>
+            )
+          })}
         </div>
-        <div className={styles.tapZones} {...cardGestures}>
+        <div className={styles.tapZones} {...carousel.gestures}>
           <button
             type="button"
             aria-label="Previous card"
-            disabled={totalCards < 2 || downloading}
+            data-tap-direction="previous"
+            aria-disabled={totalCards < 2 || downloading}
             onClick={() => navigate(-1)}
           />
           <button
             type="button"
             aria-label="Next card"
-            disabled={totalCards < 2 || downloading}
+            data-tap-direction="next"
+            aria-disabled={totalCards < 2 || downloading}
             onClick={() => navigate(1)}
           />
         </div>
@@ -306,7 +319,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
         <WrappedMenu
           cards={cards}
           currentCard={currentCard}
-          onSelect={navigateTo}
+          onSelect={carousel.select}
           onClose={() => setMenuOpen(false)}
           triggerRef={menuTriggerRef}
         />
