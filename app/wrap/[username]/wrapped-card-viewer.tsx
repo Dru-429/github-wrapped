@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
 import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react"
-import { ArrowLeft, ArrowRight, ChevronUp, Download, Pause, Play, Share2, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, ChevronUp, Download, Share2, X } from "lucide-react"
 import { downloadWrappedCard } from "./wrapped-card-export"
 import styles from "./wrapped-card-viewer.module.css"
 
@@ -78,12 +78,12 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
   const dialogRef = useRef<HTMLDialogElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const progressFillRef = useRef<HTMLSpanElement>(null)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const [viewed, setViewed] = useState(() => new Set([currentCard]))
   const [menuOpen, setMenuOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [sharing, setSharing] = useState(false)
-  const [playing, setPlaying] = useState(true)
   const [feedback, setFeedback] = useState<{ card: number; message: string; url?: string } | null>(null)
   const totalCards = cards.length
 
@@ -118,20 +118,26 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
   const advance = useEffectEvent(() => navigate(1))
 
   useEffect(() => {
-    if (!playing || menuOpen || downloading || sharing || totalCards < 2) return
+    const fill = progressFillRef.current
+    if (!fill || menuOpen || downloading || sharing || totalCards < 2) return
 
-    let timer: number | undefined
-    const schedule = () => {
-      window.clearTimeout(timer)
-      if (!document.hidden) timer = window.setTimeout(advance, cardDurationMs)
+    const progress = fill.animate(
+      [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+      { duration: cardDurationMs, fill: "forwards" },
+    )
+    progress.onfinish = () => advance()
+    const syncVisibility = () => {
+      if (document.hidden) progress.pause()
+      else if (progress.playState === "paused") progress.play()
     }
-    schedule()
-    document.addEventListener("visibilitychange", schedule)
+    syncVisibility()
+    document.addEventListener("visibilitychange", syncVisibility)
     return () => {
-      window.clearTimeout(timer)
-      document.removeEventListener("visibilitychange", schedule)
+      progress.onfinish = null
+      progress.cancel()
+      document.removeEventListener("visibilitychange", syncVisibility)
     }
-  }, [currentCard, playing, menuOpen, downloading, sharing, totalCards])
+  }, [currentCard, menuOpen, downloading, sharing, totalCards])
 
   const cardGestures = useSwipe((direction) => {
     if (direction === "left") navigate(1)
@@ -208,7 +214,9 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
             <span
               key={id}
               data-state={index === currentCard ? "current" : viewed.has(index) ? "viewed" : "upcoming"}
-            />
+            >
+              {index === currentCard && <span className={styles.progressFill} ref={progressFillRef} />}
+            </span>
           ))}
         </div>
         <p className="sr-only" role="status">Card {currentCard + 1} of {totalCards}</p>
@@ -216,17 +224,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           <button type="button" className={`boxy-sm bg-cream text-ink ${styles.iconButton}`} aria-label="Close fullscreen" onClick={onClose}>
             <X size={22} aria-hidden="true" />
           </button>
-          <p className={styles.cardCount} aria-hidden="true">{currentCard + 1} / {totalCards}</p>
           <div className={styles.actions}>
-            <button
-              type="button"
-              className={`boxy-sm bg-cream text-ink ${styles.iconButton}`}
-              aria-label={playing ? "Pause autoplay" : "Resume autoplay"}
-              disabled={totalCards < 2}
-              onClick={() => setPlaying((previous) => !previous)}
-            >
-              {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
-            </button>
             <button
               type="button"
               className={`boxy-sm bg-lime text-ink ${styles.iconButton}`}
@@ -276,7 +274,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           disabled={totalCards < 2 || downloading}
           onClick={() => navigate(-1)}
         >
-          <ArrowLeft size={22} aria-hidden="true" />
+          <ChevronLeft size={19} strokeWidth={3} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -285,14 +283,17 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
           disabled={totalCards < 2 || downloading}
           onClick={() => navigate(1)}
         >
-          <ArrowRight size={22} aria-hidden="true" />
+          <ChevronRight size={19} strokeWidth={3} aria-hidden="true" />
         </button>
       </div>
+
+      <p className={styles.cardCount} aria-hidden="true">{currentCard + 1} / {totalCards}</p>
 
       <button
         type="button"
         ref={menuTriggerRef}
         className={styles.menuTrigger}
+        aria-label="Explore Wrapped"
         aria-haspopup="dialog"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen(true)}
@@ -357,7 +358,7 @@ function WrappedMenu({ cards, currentCard, onSelect, onClose, triggerRef }: {
         <ol className={styles.sheetCards} aria-label="Wrapped cards" role="list">
           {cards.map(({ id, title }, index) => (
             <li key={id}>
-              <button type="button" aria-current={currentCard === index ? "step" : undefined} onClick={() => {
+              <button type="button" aria-label={`${index + 1}. ${title}`} aria-current={currentCard === index ? "step" : undefined} onClick={() => {
                 onSelect(index)
                 close()
               }}>

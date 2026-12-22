@@ -6,7 +6,7 @@
   grid-template-columns: minmax(0, 1fr) 16%;
   width: 100%;
   max-width: 400px;
-  aspect-ratio: 7 / 10;
+  aspect-ratio: 9 / 14;
   margin-inline: auto;
   overflow: hidden;
   border-radius: 32% 4.5% 4.5% 4.5% / 23% 3.15% 3.15% 3.15%;
