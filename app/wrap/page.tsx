@@ -103,6 +103,8 @@ export default function WrapperPage() {
               className="mt-8 flex w-full max-w-2xl flex-col items-stretch gap-3 sm:flex-row"
             >
               <input
+                id="wrap-username"
+                aria-label="Github username"
                 type="text"
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}

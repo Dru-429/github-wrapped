@@ -1,12 +1,14 @@
 "use client"
 
 import { animate, motion, useMotionValue } from "framer-motion"
+import Image from "next/image"
+import Link from "next/link"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 const pixelsPerSecond = 48
 
-export function AnnouncementBar({ announcements }: { announcements: readonly string[] }) {
-  const viewport = useRef<HTMLDivElement>(null)
+export function AnnouncementBar({ announcements, href }: { announcements: readonly string[]; href: string }) {
+  const viewport = useRef<HTMLAnchorElement>(null)
   const firstGroup = useRef<HTMLUListElement>(null)
   const playback = useRef<ReturnType<typeof animate> | null>(null)
   const [groupWidth, setGroupWidth] = useState(0)
@@ -64,11 +66,11 @@ export function AnnouncementBar({ announcements }: { announcements: readonly str
   if (!announcements.length) return null
 
   return (
-    <div
+    <Link
       ref={viewport}
-      role="region"
-      aria-label="Announcements"
-      className="w-full overflow-hidden bg-nuit py-2 text-xs font-bold uppercase tracking-wider text-white"
+      href={href}
+      aria-label="Enter your Github username to get your Wrapped"
+      className="boxy relative z-10 block w-full cursor-pointer overflow-hidden bg-nuit py-2 text-sm font-normal tracking-wider text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white md:text-base"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") playback.current?.pause()
       }}
@@ -89,13 +91,26 @@ export function AnnouncementBar({ announcements }: { announcements: readonly str
           >
             {announcements.map((announcement) => (
               <li key={announcement} className="group flex items-center whitespace-nowrap motion-reduce:max-w-full motion-reduce:whitespace-normal">
-                {announcement}
-                <span aria-hidden="true" className="mx-4 text-[0.65rem] motion-reduce:group-last:hidden">✳</span>
+                <span>
+                  {announcement.startsWith("NEW:") ? (
+                    <>
+                      <strong className="mr-2 inline-block rounded-sm bg-lime px-1.5 py-0.5 align-middle text-xs font-bold tracking-wide text-ink">NEW</strong>
+                      {announcement.slice(4).trimStart()}
+                    </>
+                  ) : announcement}
+                </span>
+                <Image
+                  src="/assets/asterick.png"
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="mx-4 size-[1em] shrink-0 object-contain motion-reduce:group-last:hidden"
+                />
               </li>
             ))}
           </ul>
         ))}
       </motion.div>
-    </div>
+    </Link>
   )
 }

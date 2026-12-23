@@ -2,16 +2,15 @@ import LandingPage from "@/components/landing";
 import { AnnouncementBar } from "@/components/ui/announcement-bar";
 
 const announcements = [
-  "NEW: GitHub Wrapped 2026",
-  "Spotify-like Wrapped for your code",
-  "Your Year. Your Code. Your Wrapped.",
-  "Generate. Share. Flex.",
+  "NEW: Github Wrapped 2026 is here",
+  "Your year. Your code. Your Wrapped.",
+  "Get yours now →",
 ];
 
 export default function HomePage() {
   return (
     <>
-      <AnnouncementBar announcements={announcements} />
+      <AnnouncementBar announcements={announcements} href="/wrap/#wrap-username" />
       <LandingPage />
     </>
   );
