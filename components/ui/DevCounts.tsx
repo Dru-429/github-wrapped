@@ -21,9 +21,10 @@ export async function bumpCount() {
 type DevCountsProps = {
   text: string
   onClick?: () => void
+  variant?: "blue" | "lime"
 }
 
-export default function DevCounts({ text, onClick }: DevCountsProps) {
+export default function DevCounts({ text, onClick, variant = "blue" }: DevCountsProps) {
   const [totalWrapped, setTotalWrapped] = useState<number | null>(null)
 
   const fetchCurrentCount = useCallback(async () => {
@@ -60,9 +61,9 @@ export default function DevCounts({ text, onClick }: DevCountsProps) {
       initial={{ scale: 0.92, opacity: 0.7 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-      className='relative boxy-sm inline-flex items-center gap-2 bg-[var(--nuit)] px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[var(--cream)] select-none'
+      className={`relative boxy-sm inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold tracking-widest select-none ${variant === "lime" ? "bg-lime text-ink" : "bg-nuit text-cream"}`}
     >
-      <div className='shadow-xl/30 shadow-blue-600 w-full h-full absolute rounded-xl -left-1' />
+      <div className={`shadow-md/30 w-full h-full absolute rounded-xl -left-1 ${variant === "lime" ? "shadow-lime" : "shadow-blue-600"}`} />
       <Users className='h-3.5 w-3.5' />
       <span>
         <span className='font-display text-sm inline-flex items-center justify-center min-w-[28px]'>

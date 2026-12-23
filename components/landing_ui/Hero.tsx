@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, FileCode2, FileTerminal } from "lucide-react";
+import { ArrowRight, FileCode2 /* , FileTerminal */ } from "lucide-react";
 import { useRouter } from "next/navigation";
 import DevCounts, { bumpCount } from "../ui/DevCounts";
 
@@ -82,9 +82,9 @@ export default function Hero() {
 
   return (
     <section className="boxy mt-6 overflow-visible md:mt-14">
-      {/* Top bar: badge left, count right */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink px-6 py-4 md:px-10">
-        <motion.div
+      {/* Top bar */}
+      <div className="flex flex-wrap items-center justify-end gap-3 border-b-2 border-ink px-6 py-4 md:px-10">
+        {/* <motion.div
           initial={{ opacity: 0, x: -16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
@@ -92,9 +92,9 @@ export default function Hero() {
         >
           <FileTerminal className="h-4 w-4 " />
           <span>Terminal Edition Readme · live</span>
-        </motion.div>
+        </motion.div> */}
 
-        <DevCounts text="Devs Flexed"/>
+        <DevCounts text="Devs Flexed" variant="lime" />
       </div>
 
       {/* Center content */}
@@ -148,26 +148,26 @@ export default function Hero() {
           />
           <div className="flex w-full flex-col gap-3 md:flex-row">
             <div
-              className="relative md:w-1/2"
+              className="relative w-full"
               onMouseEnter={() => setHovered("wrap")}
               onMouseLeave={() => setHovered(null)}
             >
-              <Bubble
+              {/* <Bubble
                 show={hovered === "wrap"}
                 text="Your year in code, in Spotify style cards lines of code, commits, top languages, etc & shareable img."
-              />
+              /> */}
               <button
                 type="submit"
                 onFocus={() => setHovered("wrap")}
                 onBlur={() => setHovered(null)}
-                className="boxy-sm group inline-flex w-full items-center justify-center gap-2 bg-[var(--nuit)] px-6 py-4 text-sm font-bold uppercase tracking-wider text-[var(--cream)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+                className="boxy-sm group cursor-pointer inline-flex w-1/2 items-center justify-center gap-2 bg-[var(--nuit)] px-6 py-4 text-sm font-bold uppercase tracking-wider text-[var(--cream)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
               >
                 Get my wrapped
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
             </div>
 
-            <div
+            {/* <div
               className="relative md:w-1/2"
               onMouseEnter={() => setHovered("readme")}
               onMouseLeave={() => setHovered(null)}
@@ -187,7 +187,7 @@ export default function Hero() {
                 Generate Readme
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
-            </div>
+            </div> */}
           </div>
         </motion.form>
 
