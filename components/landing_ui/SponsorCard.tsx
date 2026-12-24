@@ -1,14 +1,6 @@
 import { Plus } from "lucide-react"
 import Image from "next/image"
-
-export type SponsorSlot = {
-  id: number
-  tier: "Featured" | "Premium" | "Standard"
-  price: number
-  sponsorName: string | null
-  sponsorLogo: string | null
-  sponsorUrl: string | null
-}
+import type { SponsorSlot } from "@/lib/sponsorship"
 
 export function SponsorCard({ slot }: { slot: SponsorSlot }) {
   const { id, tier, price, sponsorName, sponsorLogo, sponsorUrl } = slot
