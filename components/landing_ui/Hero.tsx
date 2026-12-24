@@ -81,7 +81,7 @@ export default function Hero() {
   };
 
   return (
-    <section className="boxy mt-6 overflow-visible md:mt-14">
+    <section className="boxy min-w-0 overflow-visible">
       {/* Top bar */}
       <div className="flex flex-wrap items-center justify-end gap-3 border-b-2 border-ink px-6 py-4 md:px-10">
         {/* <motion.div
@@ -106,7 +106,7 @@ export default function Hero() {
       >
         <motion.h1
           variants={heroItem}
-          className="font-display text-6xl font-black leading-[0.9] tracking-tight md:text-8xl lg:text-[8.5rem]"
+          className="font-display text-6xl font-black leading-[0.9] tracking-tight md:text-8xl lg:text-[clamp(6rem,9vw,8.5rem)]"
         >
           Github{" "}
           <span className="relative inline-block">
@@ -160,7 +160,7 @@ export default function Hero() {
                 type="submit"
                 onFocus={() => setHovered("wrap")}
                 onBlur={() => setHovered(null)}
-                className="boxy-sm group cursor-pointer inline-flex w-1/2 items-center justify-center gap-2 bg-[var(--nuit)] px-6 py-4 text-sm font-bold uppercase tracking-wider text-[var(--cream)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+                className="boxy-sm group cursor-pointer inline-flex md:w-1/2 items-center justify-center gap-2 bg-[var(--nuit)] px-6 py-4 text-sm font-bold uppercase tracking-wider text-[var(--cream)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
               >
                 Get my wrapped
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -193,7 +193,7 @@ export default function Hero() {
 
         <motion.p
           variants={heroItem}
-          className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-widest text-ink/50"
+          className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 font-mono text-[10px]  tracking-widest text-ink/50"
         >
           <FileCode2 className="h-3.5 w-3.5" />
           one click fetch · nothing stored · free forever

@@ -1,4 +1,5 @@
 import LandingPage from "@/components/landing";
+import { SponsorsSection } from "@/components/landing_ui/SponsorsSection";
 import { AnnouncementBar } from "@/components/ui/announcement-bar";
 
 const announcements = [
@@ -11,7 +12,7 @@ export default function HomePage() {
   return (
     <>
       <AnnouncementBar announcements={announcements} href="/wrap/#wrap-username" />
-      <LandingPage />
+      <LandingPage sponsors={<SponsorsSection />} />
     </>
   );
 }
