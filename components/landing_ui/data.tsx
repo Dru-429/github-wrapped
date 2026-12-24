@@ -59,7 +59,7 @@ const tweets = [
     name: 'Vansh N.',
     handle: 'vansh1029',
     avatarSrc:
-      'https://pbs.twimg.com/profile_images/2068233312875986945/GDT53_4Q.png',
+      'https://pbs.twimg.com/profile_images/2098334087547379712/_cG6bN3V.jpg',
     text: "Cool design bro \nHow did you get this 😂\nIt's my favorite car",
     date: 'May 30',
     verified: true
@@ -81,7 +81,7 @@ const tweets = [
     name: 'Ashutoshx7',
     handle: 'Ashutosh_7x7',
     avatarSrc:
-      'https://pbs.twimg.com/profile_images/2043730524922093568/m11Filo2.jpg',
+      'https://pbs.twimg.com/profile_images/2126616718370095104/KbglMmvu.jpg',
     text: 'crazyyyy looks good!',
     date: 'Jun 23',
     verified: true
@@ -92,7 +92,7 @@ const tweets = [
     name: 'Niraj',
     handle: 'nirajxdev',
     avatarSrc:
-      'https://pbs.twimg.com/profile_images/2080378757848911872/t_UhYD9w_400x400.jpg',
+      'https://pbs.twimg.com/profile_images/2096297883649892352/avKTs4E0.jpg',
     text: 'you cooked UI bro 😍😍🫶🫶',
     date: 'Jun 23',
     verified: true

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WRAPPED_YEAR } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "GitHub Wrapped — Your GitHub Year in Review",
@@ -6,7 +7,7 @@ export const metadata: Metadata = {
     "Create your personalized GitHub Wrapped and discover your year in code. See your contributions, commits, repositories, top languages, and developer activity.",
   keywords: [
     "GitHub Wrapped",
-    "GitHub Wrapped 2026",
+    `GitHub Wrapped ${WRAPPED_YEAR}`,
     "GitHub year in review",
     "GitHub year in code",
     "GitHub statistics",

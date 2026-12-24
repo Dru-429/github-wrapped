@@ -1,0 +1,49 @@
+.card {
+  --number-highlight-glow:
+    radial-gradient(ellipse 72% 29% at 50% 50%,
+      transparent 87%, #421c24 94%, #8d3543 98%, transparent 111%),
+    radial-gradient(ellipse 89% 41% at 50% 50%,
+      transparent 79%, #531723 87%, #9e2233 91%, #e2505d 96%, #982d3d 101%, transparent 110%),
+    radial-gradient(ellipse 115% 53% at 50% 50%,
+      transparent 78%, #571c29 84%, #a82b3c 90%, #d24b48 97%, #6c232b 104%, transparent 112%);
+}
+
+.story {
+  color: #ffb3af;
+}
+
+.hero {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+}
+
+.heading {
+  grid-area: 1 / 1;
+  margin-top: 2cqw;
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+  font-size: clamp(1.25rem, 14cqw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.car {
+  grid-area: 1 / 1;
+  z-index: 1;
+  width: 100%;
+  height: 27cqw;
+  margin-top: 8cqw;
+  object-fit: cover;
+  object-position: center 66%;
+}
+
+.description {
+  margin-top: 6.5cqw;
+  color: #ffd7d4;
+  font-size: clamp(0.6875rem, 3.8cqw, 0.9375rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}

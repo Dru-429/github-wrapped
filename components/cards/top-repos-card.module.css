@@ -1,0 +1,76 @@
+.heading,
+.ranks {
+  color: #f29293;
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+}
+
+.heading {
+  margin-bottom: 5cqw;
+  font-size: clamp(1rem, 6.4cqw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.ranks {
+  border-top: 1px solid #f5e3e27d;
+  font-size: clamp(0.875rem, 5.6cqw, 1.4rem);
+  line-height: 1.12;
+  text-align: left;
+}
+
+.row {
+  display: grid;
+  min-height: 14cqw;
+  grid-template-columns: 1.25ch minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 2.1cqw;
+  padding-block: 2.6cqw;
+  border-bottom: 1px solid #f292936b;
+}
+
+.row:first-child {
+  border-bottom-color: #f5e3e27d;
+  color: #f8f3f1;
+}
+
+.rank {
+  font-size: 0.74em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.3cqw;
+  color: #f8ddd6;
+  font-size: clamp(0.6875rem, 3.7cqw, 0.925rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.starIcon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: currentColor;
+  color: #f29293;
+}
+
+.empty {
+  margin: 8cqw auto 0;
+  color: #e4e0ec;
+  font-size: clamp(0.75rem, 4cqw, 1rem);
+  text-wrap: balance;
+}

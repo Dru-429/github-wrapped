@@ -1,8 +1,55 @@
-import type { GitHubData, GitHubUser, GitHubStats, Repository, Language } from "./types"
+import type { ContributionDay, GitHubData, GitHubUser, GitHubStats, Repository, Language } from "./types"
+import { MONTH_NAMES, WRAPPED_YEAR } from "./constants"
+import { calculateGitMoney } from "./git-money"
+import { getLanguageShares } from "./language-usage"
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql"
 
-async function graphqlQuery(query: string, variables?: Record<string, any>) {
+type RepositoryData = {
+  name: string
+  stargazerCount: number
+  primaryLanguage: { name: string } | null
+  defaultBranchRef: { target: { history?: { totalCount: number } } } | null
+}
+
+type PublicRepositoryStars = {
+  totalCount: number
+  nodes: ({ id: string; stargazerCount: number } | null)[] | null
+  pageInfo: { hasNextPage: boolean; endCursor: string | null }
+}
+
+const publicRepositoryFilter = "first: 100, isFork: false, visibility: PUBLIC, ownerAffiliations: [OWNER], orderBy: {field: CREATED_AT, direction: ASC}"
+const publicRepositoryFields = `{
+  totalCount
+  nodes { id stargazerCount }
+  pageInfo { hasNextPage endCursor }
+}`
+
+type WrappedUserData = {
+  name: string | null
+  login: string
+  avatarUrl: string
+  bio: string | null
+  location: string | null
+  followers: { totalCount: number }
+  following: { totalCount: number }
+  url: string
+  createdAt: string
+  repositories: { nodes: (RepositoryData | null)[] | null }
+  publicOriginalRepositories?: PublicRepositoryStars | null
+  contributionsCollection: {
+    contributionCalendar: { weeks: { contributionDays: ContributionDay[] }[] }
+    totalCommitContributions: number
+    totalIssueContributions: number
+    totalPullRequestContributions: number
+  }
+}
+
+async function graphqlQuery<Result>(
+  query: string,
+  variables: Record<string, string>,
+  optionalUserField?: string,
+): Promise<Result> {
   if (!process.env.GITHUB_TOKEN) {
     throw new Error("GITHUB_TOKEN environment variable is required for GraphQL queries")
   }
@@ -22,12 +69,63 @@ async function graphqlQuery(query: string, variables?: Record<string, any>) {
 
   const data = await response.json()
 
-  if (data.errors) {
-    console.error("[v0] GraphQL errors:", data.errors)
-    throw new Error(data.errors[0].message)
+  const errors: { message: string; path?: (string | number)[] }[] = data.errors ?? []
+  const requiredErrors = errors.filter(({ path }) =>
+    !optionalUserField || path?.[0] !== "user" || path[1] !== optionalUserField,
+  )
+
+  if (requiredErrors.length > 0) {
+    console.error("[v0] GraphQL errors:", requiredErrors)
+    throw new Error(requiredErrors[0].message)
+  }
+
+  if (errors.length > 0 && optionalUserField && data.data?.user) {
+    data.data.user[optionalUserField] = null
   }
 
   return data.data
+}
+
+async function getPublicRepositoryStars(username: string, firstPage?: PublicRepositoryStars | null): Promise<number | null> {
+  let page = firstPage
+  const totalCount = page?.totalCount
+  const repositories = new Set<string>()
+  const cursors = new Set<string>()
+  let stars = 0
+
+  while (page?.nodes && page.pageInfo) {
+    if (page.totalCount !== totalCount) return null
+
+    for (const repo of page.nodes) {
+      if (!repo?.id || repositories.has(repo.id) || !Number.isSafeInteger(repo.stargazerCount) || repo.stargazerCount < 0) {
+        return null
+      }
+      repositories.add(repo.id)
+      stars += repo.stargazerCount
+    }
+
+    if (page.pageInfo.hasNextPage === false) return repositories.size === totalCount ? stars : null
+
+    const after = page.pageInfo.endCursor
+    if (page.pageInfo.hasNextPage !== true || !after || cursors.has(after)) return null
+    cursors.add(after)
+
+    try {
+      const result = await graphqlQuery<{ user: { publicOriginalRepositories: PublicRepositoryStars | null } | null }>(`
+        query GetPublicRepositoryStars($userName: String!, $after: String!) {
+          user(login: $userName) {
+            publicOriginalRepositories: repositories(${publicRepositoryFilter}, after: $after) ${publicRepositoryFields}
+          }
+        }
+      `, { userName: username, after })
+      page = result.user?.publicOriginalRepositories
+    } catch (error) {
+      console.warn("Could not load public repository stars for Git Money:", error)
+      return null
+    }
+  }
+
+  return null
 }
 
 export async function fetchGitHubData(username: string): Promise<GitHubData> {
@@ -40,15 +138,24 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
         }
       }
     `
-    const idResult = await graphqlQuery(idQuery, { userName: username })
+    const idResult = await graphqlQuery<{ user: { id: string } | null }>(idQuery, { userName: username })
     const userId = idResult?.user?.id
 
     if (!userId) {
       throw new Error("User not found")
     }
 
+    const yearStart = Date.UTC(WRAPPED_YEAR, 0, 1)
+    const yearEnd = Date.UTC(WRAPPED_YEAR + 1, 0, 1) - 1
+    const from = new Date(yearStart).toISOString()
+    const to = new Date(Math.max(yearStart, Math.min(Date.now(), yearEnd))).toISOString()
+
     const userDataQuery = `
-      query GetUserData($userName: String!, $authorId: ID!) {
+      query GetUserData(
+        $userName: String!, $authorId: ID!,
+        $from: DateTime!, $to: DateTime!,
+        $since: GitTimestamp!, $until: GitTimestamp!
+      ) {
         user(login: $userName) {
           name
           login
@@ -62,19 +169,19 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
             totalCount
           }
           url
+          createdAt
+          publicOriginalRepositories: repositories(${publicRepositoryFilter}) ${publicRepositoryFields}
           repositories(first: 100, isFork: false, orderBy: {field: UPDATED_AT, direction: DESC}) {
             nodes {
               name
               stargazerCount
-              description
-              url
               primaryLanguage {
                 name
               }
               defaultBranchRef {
                 target {
                   ... on Commit {
-                    history(first: 0, author: { id: $authorId }) {
+                    history(first: 1, author: { id: $authorId }, since: $since, until: $until) {
                       totalCount
                     }
                   }
@@ -82,20 +189,31 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
               }
             }
           }
-          contributionsCollection {
+          contributionsCollection(from: $from, to: $to) {
             contributionCalendar {
-              totalContributions
+              weeks {
+                contributionDays {
+                  contributionCount
+                  date
+                }
+              }
             }
             totalCommitContributions
             totalIssueContributions
             totalPullRequestContributions
-            totalRepositoryContributions
           }
         }
       }
     `
 
-    const result = await graphqlQuery(userDataQuery, { userName: username, authorId: userId })
+    const result = await graphqlQuery<{ user: WrappedUserData | null }>(userDataQuery, {
+      userName: username,
+      authorId: userId,
+      from,
+      to,
+      since: from,
+      until: to,
+    }, "publicOriginalRepositories")
     const userData = result.user
 
     if (!userData) {
@@ -108,39 +226,51 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
       avatarUrl: userData.avatarUrl,
       bio: userData.bio || "",
       location: userData.location || "",
-      followers: userData.followers.totalCount,
+      followers: userData.followers?.totalCount,
       following: userData.following.totalCount,
       profileUrl: userData.url,
+      createdAt: userData.createdAt,
     }
 
     // Process repositories and calculate stats
-    const stats = await calculateStats(userData, username)
+    const stats = calculateStats(userData, from.slice(0, 10), to.slice(0, 10))
 
-    return { user, stats }
+    const stars = await getPublicRepositoryStars(username, userData.publicOriginalRepositories)
+    const millisecondsPerYear = 365.2425 * 24 * 60 * 60 * 1000
+    const accountAge = (Date.parse(to) - Date.parse(userData.createdAt)) / millisecondsPerYear
+    const gitMoney = calculateGitMoney({
+      stars,
+      commits: stats.totalCommits,
+      followers: userData.followers?.totalCount,
+      accountAge,
+    })
+    return { user, stats, gitMoney }
   } catch (error) {
     console.error("[v0] Error fetching GitHub data:", error)
     throw error
   }
 }
 
-async function calculateStats(userData: any, username: string): Promise<GitHubStats> {
-  const repos = userData.repositories.nodes || []
+function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: string): GitHubStats {
+  const repos = userData.repositories.nodes ?? []
+  const contributions = userData.contributionsCollection
 
-  let totalCommits = 0
-  let totalStars = 0
-  const languageCounts: Record<string, number> = {}
+  let repoCommitCount = 0
+  const languageCounts: Record<string, number> = Object.create(null)
   const repoCommits: Repository[] = []
   const monthlyCommits: number[] = new Array(12).fill(0)
   const weekdayCommits: number[] = new Array(7).fill(0)
 
   for (const repo of repos) {
-    totalCommits += repo.defaultBranchRef?.target?.history?.totalCount || 0
-    totalStars += repo.stargazerCount || 0
+    if (!repo) continue
+    const commits = repo.defaultBranchRef?.target.history?.totalCount ?? 0
+    if (!commits) continue
+    repoCommitCount += commits
 
     repoCommits.push({
       name: repo.name,
-      commits: repo.defaultBranchRef?.target?.history?.totalCount || 0,
-      stars: repo.stargazerCount || 0,
+      commits,
+      stars: repo.stargazerCount,
     })
 
     if (repo.primaryLanguage?.name) {
@@ -148,48 +278,20 @@ async function calculateStats(userData: any, username: string): Promise<GitHubSt
     }
   }
 
-  const commitsQuery = `
-    query GetCommitHistory($userName:String!, $from:DateTime!, $to:DateTime!) {
-      user(login: $userName) {
-        contributionsCollection(from: $from, to: $to) {
-          contributionCalendar {
-            totalContributions
-            weeks {
-              contributionDays {
-                contributionCount
-                date
-              }
-            }
-          }
-        }
-      }
+  let longestStreak = 0
+  let currentStreak = 0
+  const contributionDays: ContributionDay[] = []
+  for (const week of contributions.contributionCalendar?.weeks ?? []) {
+    for (const day of week.contributionDays) {
+      if (day.date < firstDay || day.date > lastDay) continue
+      contributionDays.push(day)
+
+      const date = new Date(day.date)
+      monthlyCommits[date.getUTCMonth()] += day.contributionCount
+      weekdayCommits[date.getUTCDay()] += day.contributionCount
+      currentStreak = day.contributionCount > 0 ? currentStreak + 1 : 0
+      longestStreak = Math.max(longestStreak, currentStreak)
     }
-  `
-
-  const now = new Date()
-  const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate())
-  const fromDate = oneYearAgo.toISOString()
-  const toDate = now.toISOString()
-
-  try {
-    const commitResult = await graphqlQuery(commitsQuery, {
-      userName: username,
-      from: fromDate,
-      to: toDate,
-    })
-
-    const weeks = commitResult.user.contributionsCollection.contributionCalendar.weeks
-    weeks.forEach((week: any) => {
-      week.contributionDays.forEach((day: any) => {
-        const date = new Date(day.date)
-        const month = date.getMonth()
-        monthlyCommits[month] += day.contributionCount
-        const dayOfWeek = date.getDay()
-        weekdayCommits[dayOfWeek] += day.contributionCount
-      })
-    })
-  } catch (error) {
-    console.error("[v0] Error fetching commit history:", error)
   }
 
   // Sort repos by commits
@@ -197,18 +299,13 @@ async function calculateStats(userData: any, username: string): Promise<GitHubSt
   const topRepos = repoCommits.slice(0, 5)
 
   // Calculate language percentages
-  const totalRepos = Object.values(languageCounts).reduce((a, b) => a + b, 0)
-  const topLanguages: Language[] = Object.entries(languageCounts)
-    .map(([name, count]) => ({
+  const topLanguages: Language[] = getLanguageShares(languageCounts)
+    .map(({ name, percentage }) => ({
       name,
-      percentage: Math.round((count / totalRepos) * 100),
+      percentage: Math.round(percentage),
     }))
     .sort((a, b) => b.percentage - a.percentage)
     .slice(0, 5)
-
-  // Calculate streaks using contribution calendar
-  const longestStreak = await calculateStreak(username, "longest")
-  const currentStreak = await calculateStreak(username, "current")
 
   // Calculate seasonal data
   const Q1 = monthlyCommits.slice(0, 3).reduce((a, b) => a + b, 0)
@@ -217,7 +314,6 @@ async function calculateStats(userData: any, username: string): Promise<GitHubSt
   const Q4 = monthlyCommits.slice(9, 12).reduce((a, b) => a + b, 0)
 
   const peakMonthIndex = monthlyCommits.indexOf(Math.max(...monthlyCommits))
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
   // Calculate weekday vs weekend from contribution data
   const weekdayTotal = weekdayCommits[1] + weekdayCommits[2] + weekdayCommits[3] + weekdayCommits[4] + weekdayCommits[5]
@@ -233,88 +329,27 @@ async function calculateStats(userData: any, username: string): Promise<GitHubSt
   const peakDayIndex = weekdayCommits.indexOf(Math.max(...weekdayCommits))
   const mostActiveDay = totalContributionsCount > 0 ? dayNames[peakDayIndex] : "Monday"
 
-  const totalContributions = userData.contributionsCollection.totalCommitContributions
-  const prsMerged = userData.contributionsCollection.totalPullRequestContributions
-  const issuesClosed = userData.contributionsCollection.totalIssueContributions
-
   return {
-    totalCommits: totalContributions,
+    totalCommits: contributions.totalCommitContributions,
     longestStreak,
     currentStreak,
     topRepos,
     topLanguages,
-    percentile: Math.min(99, Math.floor((totalContributions / 100) * 10)),
+    languageUsage: languageCounts,
+    contributionDays,
+    percentile: Math.min(99, Math.floor((contributions.totalCommitContributions / 100) * 10)),
     seasonalData: {
       Q1,
       Q2,
       Q3,
       Q4,
-      peakMonth: monthNames[peakMonthIndex],
+      peakMonth: MONTH_NAMES[peakMonthIndex].slice(0, 3),
     },
     monthlyCommits,
-    linesOfCode: totalCommits * 25,
-    prsMerged,
-    issuesClosed,
+    linesOfCode: repoCommitCount * 25,
+    prsMerged: contributions.totalPullRequestContributions,
+    issuesClosed: contributions.totalIssueContributions,
     weekdayPercent,
     mostActiveDay,
-  }
-}
-
-async function calculateStreak(username: string, type: "longest" | "current"): Promise<number> {
-  const query = `
-    query GetContributions($userName:String!) {
-      user(login: $userName) {
-        contributionsCollection {
-          contributionCalendar {
-            weeks {
-              contributionDays {
-                contributionCount
-                date
-              }
-            }
-          }
-        }
-      }
-    }
-  `
-
-  try {
-    const result = await graphqlQuery(query, { userName: username })
-    const weeks = result.user.contributionsCollection.contributionCalendar.weeks
-    const allDays: any[] = []
-
-    weeks.forEach((week: any) => {
-      week.contributionDays.forEach((day: any) => {
-        allDays.push(day)
-      })
-    })
-
-    if (type === "current") {
-      let streak = 0
-      for (let i = allDays.length - 1; i >= 0; i--) {
-        if (allDays[i].contributionCount > 0) {
-          streak++
-        } else {
-          break
-        }
-      }
-      return streak
-    } else {
-      // Longest streak
-      let maxStreak = 0
-      let currentStreak = 0
-      allDays.forEach((day) => {
-        if (day.contributionCount > 0) {
-          currentStreak++
-          maxStreak = Math.max(maxStreak, currentStreak)
-        } else {
-          currentStreak = 0
-        }
-      })
-      return maxStreak
-    }
-  } catch (error) {
-    console.error("[v0] Error calculating streak:", error)
-    return 0
   }
 }

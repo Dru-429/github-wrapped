@@ -1,0 +1,47 @@
+.heading {
+  margin-bottom: 7cqw;
+  color: #eaf4cf;
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+  font-size: clamp(1.25rem, 8cqw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6cqw 4cqw;
+}
+
+.stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.65cqw;
+}
+
+.value {
+  order: -1;
+  display: grid;
+  min-height: 11.5cqw;
+  place-items: center;
+  color: var(--accent);
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+  font-size: min(11.5cqw, calc(47cqw / var(--value-length)));
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.label {
+  color: #e0e3d7;
+  font-size: clamp(0.6875rem, 3.6cqw, 0.9rem);
+  font-weight: 600;
+  line-height: 1.18;
+  text-wrap: balance;
+}

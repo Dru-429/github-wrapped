@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="560" viewBox="0 0 360 560">
+  <defs>
+    <filter id="spill" filterUnits="userSpaceOnUse" x="-120" y="-120" width="600" height="800" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <filter id="band" filterUnits="userSpaceOnUse" x="-60" y="-60" width="480" height="680" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="rim" filterUnits="userSpaceOnUse" x="-30" y="-30" width="420" height="620" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <linearGradient id="upper" gradientUnits="userSpaceOnUse" x1="0" y1="28" x2="360" y2="75">
+      <stop stop-color="#f06e66"/>
+      <stop offset=".23" stop-color="#75e4ee"/>
+      <stop offset=".47" stop-color="#79a0f3"/>
+      <stop offset=".69" stop-color="#a264e1"/>
+      <stop offset=".86" stop-color="#ff6855"/>
+      <stop offset="1" stop-color="#fa733d"/>
+    </linearGradient>
+    <linearGradient id="lower" gradientUnits="userSpaceOnUse" x1="0" y1="469" x2="360" y2="552">
+      <stop stop-color="#7899f2"/>
+      <stop offset=".22" stop-color="#ef645c"/>
+      <stop offset=".4" stop-color="#ff793f"/>
+      <stop offset=".62" stop-color="#83af42"/>
+      <stop offset="1" stop-color="#537e3e" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#92b449"/>
+      <stop offset=".4" stop-color="#638c43" stop-opacity=".25"/>
+      <stop offset=".63" stop-color="#638c43" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#81b750"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fd7454"/>
+      <stop offset=".5" stop-color="#f27155" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#ff6f4b"/>
+    </linearGradient>
+  </defs>
+  <g fill="none">
+    <path d="M-63 150C-14 81 58 32 147 28C244 17 318 52 411 141" stroke="url(#upper)" stroke-width="44" filter="url(#spill)"/>
+    <path d="M-32 419C26 517 101 552 220 560C291 562 351 530 393 478" stroke="url(#lower)" stroke-width="43" filter="url(#spill)"/>
+    <rect x="23" y="63.8" width="314" height="432.4" rx="157" stroke="url(#green)" stroke-width="18" filter="url(#band)"/>
+    <rect x="43.2" y="84" width="273.6" height="392" rx="136.8" stroke="url(#warm)" stroke-width="13" filter="url(#rim)"/>
+    <rect x="43.2" y="84" width="273.6" height="392" rx="136.8" stroke="#7e8dff" stroke-width="4" filter="url(#rim)"/>
+  </g>
+</svg>

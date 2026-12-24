@@ -1,0 +1,304 @@
+.card {
+  --avatar-size: 16.5;
+  --padding: 6;
+  --padding-end: 3.5;
+  --stripe-width: 10.25;
+  --portrait-radius: calc((var(--padding) + var(--avatar-size) / 2) * 1%);
+  --lime-accent: #c5ec70;
+  --lavender-accent: #b8a5ed;
+  --muted: #b3b3bb;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--stripe-width) * 1%);
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 9 / 14;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-3xl);
+  background: #191919;
+  color: #f4f4f4;
+}
+
+.card[data-variant="profile"] {
+  border-top-left-radius: var(--portrait-radius) calc(var(--portrait-radius) * 9 / 14);
+}
+
+.main {
+  --space-xs: 1cqw;
+  --space-sm: 2cqw;
+  --space-md: 3cqw;
+  --space-lg: 4cqw;
+  --space-xl: calc(var(--padding) * 1cqw);
+  --section-gap: calc(var(--space-xl) - var(--space-xs) / 2);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: var(--space-xl);
+  padding-inline-end: calc(var(--padding-end) * 1cqw);
+}
+
+.main:has(.legend > li[aria-hidden="true"]) {
+  --section-gap: calc(var(--space-lg) + var(--space-xs) / 2);
+}
+
+.main > * + * {
+  margin-block-start: var(--section-gap);
+}
+
+.identity {
+  display: flex;
+  min-height: calc(var(--avatar-size) * 1cqw);
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  width: calc(var(--avatar-size) * 1cqw);
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #f3f3f1;
+  border-radius: 50%;
+  background: #38383c;
+  color: #c5c4cd;
+}
+
+.avatar img {
+  object-fit: cover;
+}
+
+.avatar svg {
+  width: 56%;
+  height: 56%;
+}
+
+.user,
+.column {
+  min-width: 0;
+}
+
+.user {
+  flex: 1;
+}
+
+.user [data-fit-text] {
+  display: block;
+}
+
+.name,
+.handle,
+.ranked strong,
+.legendName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name,
+.hero,
+.activity dd,
+.commits,
+.age {
+  font-family: var(--font-montserrat), "Montserrat", ui-sans-serif, sans-serif;
+}
+
+.name {
+  font-size: clamp(0.875rem, 6.2cqw, 1.55rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.handle {
+  margin-top: var(--space-xs);
+  color: var(--muted);
+  font-size: 3.35cqw;
+  line-height: 1.15;
+}
+
+.hero {
+  margin-block-start: calc(var(--space-md) + var(--space-sm));
+  font-size: 5cqw;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-align: left;
+}
+
+.hero p {
+  margin-block-start: var(--space-xs);
+}
+
+.hero + * {
+  margin-block-start: var(--space-lg);
+}
+
+.main > .languages {
+  margin-block-start: var(--space-md);
+}
+
+.commits,
+.money,
+.age,
+.activityValue {
+  display: block;
+  width: 100%;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.commits,
+.money,
+.age {
+  font-variant-numeric: tabular-nums;
+}
+
+.commits {
+  color: var(--lime-accent);
+}
+
+.heatmap {
+  --cell-gap: 0.43cqw;
+  --content-width: calc((100 - var(--stripe-width) - var(--padding) - var(--padding-end)) * 1cqw);
+  --cell-size: calc((var(--content-width) - (var(--weeks) - 1) * var(--cell-gap)) / var(--weeks));
+  display: grid;
+  width: 100%;
+  flex: none;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  grid-template-rows: repeat(7, var(--cell-size));
+  gap: var(--cell-gap);
+}
+
+.heatmap span {
+  border-radius: 0.24cqw;
+  background: #26382b;
+}
+
+.heatmap [data-intensity="1"] { background: #176137; }
+.heatmap [data-intensity="2"] { background: #209348; }
+.heatmap [data-intensity="3"] { background: #32bd50; }
+.heatmap [data-intensity="4"] { background: #57e778; }
+
+.label {
+  color: var(--muted);
+  font-size: 2.75cqw;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.bar {
+  display: flex;
+  height: 2.7cqw;
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.bar span {
+  flex: none;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--space-xs) / 2) var(--space-sm);
+  margin-block-start: calc(var(--space-xs) * 1.5);
+  color: var(--muted);
+  font-size: 2.85cqw;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.legend li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: calc(var(--space-xs) * 0.6);
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 1.7cqw;
+  height: 1.7cqw;
+  flex: none;
+  border-radius: 0.2cqw;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  column-gap: calc(var(--space-xl) + var(--space-sm));
+}
+
+.pair dd {
+  min-width: 0;
+  margin-block-start: var(--space-sm);
+}
+
+.commits,
+.age {
+  font-size: 9cqw;
+}
+
+.money {
+  color: #4ade80;
+  font-size: 16cqw;
+  letter-spacing: -0.01em;
+  line-height: 0.87;
+}
+
+.age {
+  color: var(--lavender-accent);
+}
+
+.ranked {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-sm);
+  font-size: 3.3cqw;
+  line-height: 1.2;
+}
+
+.ranked li {
+  display: grid;
+  grid-template-columns: 1.5ch minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: baseline;
+}
+
+.ranked li > span {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+
+.ranked strong {
+  font-weight: 500;
+}
+
+.activityValue {
+  font-size: 6.6cqw;
+}
+
+.caption,
+.empty {
+  color: var(--muted);
+  font-size: 2.7cqw;
+  line-height: 1.25;
+}
+
+.languages .empty {
+  margin-block-start: var(--space-xs);
+}
+
+.main > footer {
+  margin-top: auto;
+  padding-top: var(--space-sm);
+}

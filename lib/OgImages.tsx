@@ -22,6 +22,8 @@
  *   /readme/[username] -> <OgReadmeUser username={...} />
  */
 
+import { WRAPPED_YEAR } from "./constants";
+
 export const OG_SIZE = { width: 1200, height: 630 };
 
 /* ---------------------------------- theme --------------------------------- */
@@ -120,7 +122,7 @@ function Foot({ items }: { items: string[] }) {
 export function OgLanding() {
   return (
     <div style={shell}>
-      <Brand tag="2025 edition · live" />
+      <Brand tag={`${WRAPPED_YEAR} edition · live`} />
 
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
         <div
@@ -169,7 +171,7 @@ export function OgLanding() {
 export function OgWrapHome() {
   return (
     <div style={shell}>
-      <Brand tag="spotify edition · live" />
+      <Brand tag={`${WRAPPED_YEAR} spotify edition · live`} />
 
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
         <div
@@ -246,7 +248,7 @@ export function OgWrapUser({
 
   return (
     <div style={shell}>
-      <Brand tag="2025 wrapped" />
+      <Brand tag={`${WRAPPED_YEAR} wrapped`} />
 
       <div style={{ display: "flex", flex: 1, gap: 28, alignItems: "center" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
@@ -264,7 +266,7 @@ export function OgWrapUser({
               letterSpacing: -3,
             }}
           >
-            2025 in code
+            {`${WRAPPED_YEAR} in code`}
           </div>
           <div
             style={{

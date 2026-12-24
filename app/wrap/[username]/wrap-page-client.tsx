@@ -1,64 +1,121 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
-import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check } from "lucide-react"
-import html2canvas from 'html2canvas-pro';
-import { ProfileCard } from "@/components/cards/profile-card"
+import { useState, useEffect, useRef, type MouseEvent } from "react"
+import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize, Play } from "lucide-react"
+import { getRandomProfileCardPalette, ProfileCard, type ProfileCardPalette } from "@/components/cards/profile-card"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
+import { CodeAgeCard } from "@/components/cards/code-age-card"
+import { GitMoneyCard } from "@/components/cards/git-money-card"
 import { StatsCard } from "@/components/cards/stats-card"
 import { ActivityCard } from "@/components/cards/activity-card"
 import { TimelineCard } from "@/components/cards/timeline-card"
 import { ThanksCard } from "@/components/cards/thanks-card"
 import { useRouter } from "next/navigation"
+import { WRAPPED_YEAR } from "@/lib/constants"
+import { calculateCodeAge } from "@/lib/code-age"
 import type { GitHubData } from "@/lib/types"
 import { LOCCard } from "@/components/cards/loc"
 import { CommitRaceCard } from "@/components/cards/commit-race-card"
 import { PlainTxt } from "@/components/cards/Plain-txt"
 import { PlainTxt2 } from "@/components/cards/Plain-txt2"
-import ResultCard from "@/components/cards/Result"
+import { StoryCard } from "@/components/cards/story-card"
+import ResultCard, { type SummaryCardVariant } from "@/components/cards/Result"
 import { motion } from 'framer-motion'
 import Image from "next/image"
 import Footer from "@/components/landing_ui/Footer";
+import { CardLayer, WrappedCardViewer } from "./wrapped-card-viewer"
+import { useCardAutoplay, useCardMotion } from "./wrapped-card-motion"
+import { downloadWrappedCard } from "./wrapped-card-export"
+import styles from "./wrapped-card-viewer.module.css"
 
-export function WrapPageClient({ username }: { username: string }) {
-  const router = useRouter()
-  const [currentCard, setCurrentCard] = useState(0)
-  const [data, setData] = useState<GitHubData | null>(null)
+function getCards(data: GitHubData, profilePalette: ProfileCardPalette, summaryVariant: SummaryCardVariant) {
+  const codeAge = calculateCodeAge(data.stats.languageUsage)
+
+  return [
+    { id: "1", title: "Profile", content: <ProfileCard data={data} palette={profilePalette} /> },
+    { id: "9", title: "Opening Statement", content: <PlainTxt2 /> },
+    { id: "4", title: "Total Commits", content: <CommitRaceCard data={data} /> },
+    { id: "2", title: "Lines of Code", content: <LOCCard data={data} /> },
+    { id: "7", title: "Top Contributions", content: <StatsCard data={data} /> },
+    {
+      id: "coding-habits-intro",
+      title: "Coding Habits Intro",
+      content: <StoryCard mode="sentencehighlight_2" palette="lime" background="habits" headline="Every developer has a rhythm." supportingText="Let's find out what yours looks like." />,
+    },
+    { id: "10", title: "Peak Month", content: <TimelineCard data={data} /> },
+    { id: "8", title: "Weekday vs. Weekend", content: <ActivityCard data={data} /> },
+    { id: "5", title: "Repository Intro", content: <PlainTxt /> },
+    { id: "6", title: "Top Repositories", content: <TopReposCard data={data} /> },
+    {
+      id: "languages-intro",
+      title: "Languages Intro",
+      content: <StoryCard mode="sentencehighlight_2" palette="coral" headline="You have a way with words." supportingText="Well, programming languages." />,
+    },
+    { id: "3", title: "Top Languages", content: <TopLanguagesCard data={data} /> },
+    ...(codeAge ? [
+      {
+        id: "code-age-intro",
+        title: "Code Age Intro",
+        content: <StoryCard mode="sentencehighlight_2" palette="lavender" background="age" headline="Your code has an age too." supportingText="How old is your tech stack, really?" />,
+      },
+      { id: "age", title: "Code Age", content: <CodeAgeCard result={codeAge} createdAt={data.user.createdAt} /> },
+    ] : []),
+    ...(data.gitMoney != null ? [
+      {
+        id: "git-money-intro",
+        title: "Git Money Intro",
+        content: <StoryCard mode="sentencehighlight_1" palette="lime" headline="If Github had a payday, it would be..."  supportingText="We did the math. It will be" />,
+      },
+      { id: "git-money", title: "Git Money", content: <GitMoneyCard worth={data.gitMoney} /> },
+    ] : []),
+    { id: "11", title: "Wrapped Summary", content: <ResultCard data={data} codeAge={codeAge?.age} variant={summaryVariant} /> },
+    { id: "12", title: "Happy 2027", content: <ThanksCard /> },
+  ]
+}
+
+export function WrapPageClient({ username, initialCard, summaryVariant }: {
+  username: string
+  initialCard: string
+  summaryVariant: SummaryCardVariant
+}) {
+  const [selectedCardId, setSelectedCardId] = useState(initialCard)
+  const [isViewerOpen, setIsViewerOpen] = useState(false)
+  const [wrapped, setWrapped] = useState<{ data: GitHubData; profilePalette: ProfileCardPalette } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const cards = wrapped ? getCards(wrapped.data, wrapped.profilePalette, summaryVariant) : []
+  const totalCards = cards.length
+  const currentCard = Math.max(0, cards.findIndex(({ id }) => id === selectedCardId))
+  const activeCard = cards[currentCard]
+
+  const setCurrentCard = (index: number) => {
+    const nextCard = cards[index]
+    if (nextCard) setSelectedCardId(nextCard.id)
+  }
 
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [isDownloading, setIsDownloading] = useState(false)
+  const preview = useCardMotion(currentCard, totalCards, setCurrentCard, isDownloading)
+  useCardAutoplay(currentCard, totalCards > 1 && !isViewerOpen && !isDownloading && !isLoading && !error, preview, { desktopOnly: true })
+
+  const openViewer = (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.focus({ preventScroll: true })
+    setIsViewerOpen(true)
+  }
 
   const handleDownload = async () => {
     if (!cardRef.current) return
     setIsDownloading(true)
     try {
-      const canvas = await html2canvas(cardRef.current, { backgroundColor: null, useCORS: true, scale: 2 })
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          setIsDownloading(false)
-          return
-        }
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement("a")
-        link.href = url
-        link.download = `github-wrapped-card-${currentCard + 1}.png`
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        URL.revokeObjectURL(url)
-        setIsDownloading(false)
-      }, "image/png")
+      await downloadWrappedCard(cardRef.current, currentCard + 1)
     } catch (err) {
       console.error("Download error:", err)
+    } finally {
       setIsDownloading(false)
     }
   }
-
-  const totalCards = 12
 
   useEffect(() => {
     fetchGitHubData()
@@ -79,7 +136,7 @@ export function WrapPageClient({ username }: { username: string }) {
       }
 
       const data = await response.json()
-      setData(data)
+      setWrapped({ data, profilePalette: getRandomProfileCardPalette() })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong")
     } finally {
@@ -88,16 +145,18 @@ export function WrapPageClient({ username }: { username: string }) {
   }
 
   const handlePrevCard = () => {
-    setCurrentCard((prev) => (prev > 0 ? prev - 1 : totalCards - 1))
+    preview.step(-1)
   }
 
   const handleNextCard = () => {
-    setCurrentCard((prev) => (prev < totalCards - 1 ? prev + 1 : 0))
+    preview.step(1)
   }
 
   const handleShare = (platform: "twitter" | "linkedin" | "copy") => {
-    const url = window.location.href
-    const text = `Check out my GitHub Wrap 2025! 🎉`
+    const link = new URL(window.location.href)
+    if (activeCard) link.searchParams.set("card", activeCard.id)
+    const url = link.href
+    const text = `Check out my GitHub Wrap ${WRAPPED_YEAR}! 🎉`
 
     switch (platform) {
       case "twitter":
@@ -117,46 +176,12 @@ export function WrapPageClient({ username }: { username: string }) {
     }
   }
 
-  const renderCard = () => {
-    if (!data) return null
-
-    switch (currentCard) {
-      case 0:
-        return <ProfileCard data={data} />
-      case 1:
-        return <LOCCard data={data} />
-      case 2:
-        return <TopLanguagesCard data={data} />
-      case 3:
-        return <CommitRaceCard data={data} />
-      case 4:
-        return <PlainTxt data={data} />
-      case 5:
-        return <TopReposCard data={data} />
-      case 6:
-        return <StatsCard data={data} />
-      case 7:
-        return <ActivityCard data={data} />
-      case 8:
-        return <PlainTxt2 />
-      case 9:
-        return <TimelineCard data={data} />
-      case 10:
-        return <ResultCard data={data} />
-      case 11:
-        return <ThanksCard />
-      default:
-        return null
-    }
-  }
-
-
   return (
-    <div className='bg-grid min-h-screen bg-background pb-20'>
+    <div className={`bg-grid min-h-screen bg-background pb-20 [&_button:not(:disabled)]:cursor-pointer ${styles.page}`}>
       {/* Navbar */}
       <Navbar />
 
-      <main className='container mx-auto px-4 py-8 md:py-12 relative max-w-7xl'>
+      <main className='container mx-auto md:px-4 py-8 md:py-12 relative max-w-7xl'>
         {isLoading && (
           <div className='flex flex-col items-center justify-center min-h-[60vh] space-y-6'>
             <Image
@@ -184,21 +209,22 @@ export function WrapPageClient({ username }: { username: string }) {
           </div>
         )}
 
-        {!isLoading && !error && data && (
+        {!isLoading && !error && wrapped && (
           <div className=' w-full mx-auto '>
             <div className="boxy bg-cream p-6 md:p-10 w-full mx-auto my-4 md:my-8 flex flex-col lg:flex-row gap-10 items-stretch">
               {/* Left side: Controls (35%) */}
-              <div className='w-full lg:w-[35%] flex flex-col justify-between gap-8 h-full'>
+              <div className='w-full lg:w-[40%] flex flex-col justify-between gap-8 h-full'>
                 <span className='boxy-sm bg-[var(--nuit)] px-5 py-2 font-display text-4xl font-black italic text-[var(--cream)] md:text-6xl'>
                   Wrapped..
                 </span>
 
                 <div className='flex flex-col gap-6 w-full'>
                   {/* Pagination Controls */}
-                  <div className='boxy bg-[var(--cream)] p-5 flex flex-col gap-5 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'>
+                  <div className='boxy bg-[var(--cream)] p-5 hidden md:flex flex-col gap-5 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'>
                     <div className='flex items-center justify-between'>
                       <button
                         onClick={handlePrevCard}
+                        disabled={totalCards < 2 || isDownloading}
                         className='boxy-sm bg-white p-3 transition-transform hover:-translate-x-1 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'
                         aria-label='Previous card'
                       >
@@ -211,6 +237,7 @@ export function WrapPageClient({ username }: { username: string }) {
                       </div>
                       <button
                         onClick={handleNextCard}
+                        disabled={totalCards < 2 || isDownloading}
                         className='boxy-sm bg-white p-3 transition-transform hover:translate-x-1 border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]'
                         aria-label='Next card'
                       >
@@ -220,19 +247,29 @@ export function WrapPageClient({ username }: { username: string }) {
 
                     {/* Navigation Dots */}
                     <div className='flex items-center justify-center gap-2 flex-wrap'>
-                      {Array.from({ length: totalCards }).map((_, index) => (
+                      {cards.map(({ id, title }, index) => (
                         <button
-                          key={index}
-                          onClick={() => setCurrentCard(index)}
+                          key={id}
+                          onClick={() => preview.select(index)}
                           className={`h-3 transition-all border-2 border-ink shadow-[2px_2px_0_0_rgba(0,0,0,1)] ${index === currentCard
                             ? 'bg-[var(--lime)] w-8'
                             : 'bg-white w-3 hover:bg-[var(--lime)]'
                             }`}
-                          aria-label={`Go to card ${index + 1}`}
+                          aria-label={`Go to card ${index + 1}, ${title}`}
                         />
                       ))}
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={openViewer}
+                    className="boxy-sm flex w-full items-center justify-center gap-2 border-2 border-black bg-lime px-5 py-3 text-lg font-black uppercase tracking-wider text-ink shadow-[4px_4px_0_0_rgba(0,0,0,1)] active:translate-y-0.5 md:hidden"
+                    aria-label="Play Wrapped fullscreen"
+                  >
+                    <Play size={20} aria-hidden="true" />
+                    Play
+                  </button>
 
                   {/* Action Buttons */}
                   <div className='flex flex-row md:flex-col gap-3 md:gap-4 w-full'>
@@ -277,9 +314,29 @@ export function WrapPageClient({ username }: { username: string }) {
               {/* Right side: Card Display */}
               <div className='w-full lg:w-[65%] flex items-center justify-center bg-zinc-900 p-4 md:p-10 boxy relative overflow-hidden'>
                 <div className="absolute inset-0" style={{ backgroundImage: "url('/bg.png')", backgroundSize: 'contain' }}></div>
-                <div className='w-full max-w-md flex items-center justify-center relative z-10' ref={cardRef}>
-                  {renderCard()}
+                <div className="relative z-10 w-full max-w-[416px] overflow-x-hidden px-2 pb-2">
+                  <div className="relative">
+                    {cards.map(({ id, content }, index) => {
+                      const slot = preview.slotFor(index)
+                      if (Math.abs(slot - preview.anchor) > 1 && index !== currentCard) return null
+                      return (
+                        <CardLayer key={id} position={preview.position} index={slot} activeRef={index === currentCard ? cardRef : undefined} preview>
+                          {content}
+                        </CardLayer>
+                      )
+                    })}
+                  </div>
                 </div>
+                <div className="pointer-events-none absolute inset-0 z-[15] bg-zinc-950/30 backdrop-blur-lg md:hidden" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={openViewer}
+                  className={`boxy-sm bg-cream text-ink ${styles.openViewer}`}
+                  aria-label="Open card fullscreen"
+                >
+                  <Maximize size={19} aria-hidden="true" />
+                  Fullscreen
+                </button>
               </div>
             </div>
 
@@ -288,6 +345,15 @@ export function WrapPageClient({ username }: { username: string }) {
           </div>
         )}
       </main>
+      {isViewerOpen && activeCard && (
+        <WrappedCardViewer
+          currentCard={currentCard}
+          shareCardId={activeCard.id}
+          cards={cards}
+          onNavigate={setCurrentCard}
+          onClose={() => setIsViewerOpen(false)}
+        />
+      )}
     </div>
   )
 }
@@ -299,7 +365,7 @@ function Navbar() {
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className='boxy flex items-center justify-between px-4 py-3 md:px-6 md:py-4 mx-auto max-w-7xl mt-5'
+      className='boxy flex items-center justify-between px-4 md:px-6 md:py-4 mx-auto max-w-7xl mt-5'
     >
       <div className='flex items-center gap-4'>
         <button

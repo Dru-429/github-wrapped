@@ -32,9 +32,9 @@ export function TerminalReadme() {
           <span className="boxy-sm bg-ink px-5 py-2 font-display text-4xl font-black italic text-cream md:text-6xl">
             Terminal Readme
           </span>
-          <span className="absolute -top-2 -right-6 boxy-sm bg-lime px-4 py-1 font-mono text-[15px] font-black uppercase tracking-widest text-ink">
+          {/* <span className="absolute -top-2 -right-6 boxy-sm bg-lime px-4 py-1 font-mono text-[15px] font-black uppercase tracking-widest text-ink">
             New
-          </span>
+          </span> */}
         </motion.div>
         <p className="mt-6 max-w-xl text-base text-foreground/70 md:text-lg">
           Four terminal-flavoured profile READMEs. Fetch your data, tweak it, copy it.

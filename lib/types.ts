@@ -4,9 +4,10 @@ export interface GitHubUser {
   avatarUrl: string
   bio: string
   location: string
-  followers: number
+  followers?: number
   following: number
   profileUrl: string
+  createdAt?: string
 }
 
 export interface Repository {
@@ -28,12 +29,19 @@ export interface SeasonalData {
   peakMonth: string
 }
 
+export interface ContributionDay {
+  date: string
+  contributionCount: number
+}
+
 export interface GitHubStats {
   totalCommits: number
   longestStreak: number
   currentStreak: number
   topRepos: Repository[]
   topLanguages: Language[]
+  languageUsage?: Record<string, number>
+  contributionDays?: ContributionDay[]
   percentile: number
   seasonalData: SeasonalData
   monthlyCommits?: number[] // Added for chart data
@@ -47,4 +55,5 @@ export interface GitHubStats {
 export interface GitHubData {
   user: GitHubUser
   stats: GitHubStats
+  gitMoney?: number | null
 }
