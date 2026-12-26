@@ -223,7 +223,7 @@
   width: var(--story-width);
   aspect-ratio: 9 / 16;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: var(--wrapped-card-radius, 24px);
   background: #191919;
 }
 

@@ -1,3 +1,7 @@
+.silhouette {
+  --wrapped-card-radius: 32% 4.5% 4.5% 4.5% / 23% 3.15% 3.15% 3.15%;
+}
+
 .ticket {
   position: relative;
   isolation: isolate;
@@ -9,7 +13,7 @@
   aspect-ratio: 9 / 14;
   margin-inline: auto;
   overflow: hidden;
-  border-radius: 32% 4.5% 4.5% 4.5% / 23% 3.15% 3.15% 3.15%;
+  border-radius: var(--wrapped-card-radius);
   background: linear-gradient(140deg, #0e0e11 42%, #19181f 100%);
   color: #f3f3f1;
 }

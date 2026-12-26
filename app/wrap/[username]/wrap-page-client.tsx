@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, type MouseEvent } from "react"
 import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize, Play } from "lucide-react"
 import { getRandomProfileCardPalette, ProfileCard, type ProfileCardPalette } from "@/components/cards/profile-card"
+import profileStyles from "@/components/cards/profile-card.module.css"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
 import { CodeAgeCard } from "@/components/cards/code-age-card"
@@ -34,7 +35,7 @@ function getCards(data: GitHubData, profilePalette: ProfileCardPalette, summaryV
   const codeAge = calculateCodeAge(data.stats.languageUsage)
 
   return [
-    { id: "1", title: "Profile", content: <ProfileCard data={data} palette={profilePalette} /> },
+    { id: "1", title: "Profile", frameClassName: profileStyles.silhouette, content: <ProfileCard data={data} palette={profilePalette} /> },
     { id: "9", title: "Opening Statement", content: <PlainTxt2 /> },
     { id: "4", title: "Total Commits", content: <CommitRaceCard data={data} /> },
     { id: "2", title: "Lines of Code", content: <LOCCard data={data} /> },

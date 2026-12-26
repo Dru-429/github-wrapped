@@ -65,7 +65,7 @@ function useModal(ref: RefObject<HTMLDialogElement | null>) {
 }
 
 type CardMenuItem = { id: string; title: string }
-type ViewerCard = CardMenuItem & { content: ReactNode }
+type ViewerCard = CardMenuItem & { content: ReactNode; frameClassName?: string }
 
 type ViewerProps = {
   currentCard: number
@@ -75,12 +75,13 @@ type ViewerProps = {
   onClose: () => void
 }
 
-export function CardLayer({ position, index, activeRef, children, preview = false }: {
+export function CardLayer({ position, index, activeRef, children, preview = false, frameClassName = "" }: {
   position: MotionValue<number>
   index: number
   activeRef?: RefObject<HTMLDivElement | null>
   children: ReactNode
   preview?: boolean
+  frameClassName?: string
 }) {
   const transform = useTransform(position, (value) => {
     const offset = index - value
@@ -98,7 +99,7 @@ export function CardLayer({ position, index, activeRef, children, preview = fals
       inert={!activeRef}
       data-carousel-layer
     >
-      <div className={preview ? styles.cardShadow : `${styles.card} ${styles.cardShadow}`} ref={activeRef} data-carousel-card={activeRef ? "" : undefined}>
+      <div className={preview ? styles.cardShadow : `${styles.card} ${styles.cardShadow} ${frameClassName}`} ref={activeRef} data-carousel-card={activeRef ? "" : undefined}>
         {children}
       </div>
     </motion.div>
@@ -254,11 +255,11 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, onNavigate,
 
       <div className={styles.stage} ref={stageRef}>
         <div className={styles.storyViewport}>
-          {cards.map(({ id, content }, index) => {
+          {cards.map(({ id, content, frameClassName }, index) => {
             const slot = carousel.slotFor(index)
             if (Math.abs(slot - carousel.anchor) > 1 && index !== currentCard) return null
             return (
-              <CardLayer key={id} position={carousel.position} index={slot} activeRef={index === currentCard ? cardRef : undefined}>
+              <CardLayer key={id} position={carousel.position} index={slot} activeRef={index === currentCard ? cardRef : undefined} frameClassName={frameClassName}>
                 {content}
               </CardLayer>
             )
