@@ -9,12 +9,12 @@ export function TopReposCard({ data }: { data: GitHubData }) {
 
   return (
     <HighlightCard mode="rankedlist_2">
-      <h2 className={styles.heading}>Your top repositories</h2>
+      <h2 data-card-part="title" className={styles.heading}>Your top repositories</h2>
 
       {repos.length > 0 ? (
         <ol className={styles.ranks}>
           {repos.map(({ name, stars }, index) => (
-            <li key={name} className={styles.row}>
+            <li data-card-part="row" key={name} className={styles.row}>
               <span className={styles.rank} aria-hidden="true">{index + 1}</span>
               <span className={styles.name} title={name}>{name}</span>
               <span className={styles.stars}>
@@ -28,7 +28,7 @@ export function TopReposCard({ data }: { data: GitHubData }) {
           ))}
         </ol>
       ) : (
-        <p className={styles.empty}>No repository commits in {WRAPPED_YEAR}.</p>
+        <p data-card-part="support" className={styles.empty}>No repository commits in {WRAPPED_YEAR}.</p>
       )}
     </HighlightCard>
   )

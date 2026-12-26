@@ -1,7 +1,8 @@
 .card {
   --number-highlight-glow:
     radial-gradient(ellipse 72% 29% at 50% 50%,
-      transparent 87%, #421c24 94%, #8d3543 98%, transparent 111%),
+      transparent 87%, #421c24 94%, #8d3543 98%, transparent 111%);
+  --number-highlight-outer-glow:
     radial-gradient(ellipse 89% 41% at 50% 50%,
       transparent 79%, #531723 87%, #9e2233 91%, #e2505d 96%, #982d3d 101%, transparent 110%),
     radial-gradient(ellipse 115% 53% at 50% 50%,

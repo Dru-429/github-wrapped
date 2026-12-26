@@ -71,6 +71,7 @@
 
 .bar {
   display: flex;
+  transform-origin: left center;
   height: var(--activity-bar-height, 4.5cqw);
   margin-top: var(--activity-bar-gap, 5.5cqw);
   overflow: hidden;

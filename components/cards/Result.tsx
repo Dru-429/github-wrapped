@@ -9,6 +9,7 @@ import { getContributionHeatmap, getLanguageDistribution, getSummaryActivity } f
 import type { GitHubData } from "@/lib/types"
 import { AdaptiveText } from "./adaptive-text"
 import { BrandingStripe } from "./branding-stripe"
+import { CardHalo } from "./card-halo"
 import styles from "./result-card.module.css"
 
 export type SummaryCardVariant = "profile" | "minimal"
@@ -56,9 +57,10 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
   const { favouriteDay, peakMonth } = getSummaryActivity(stats, heatmap.total > 0)
 
   return (
-    <article className={styles.card} data-variant={variant} aria-label={`${user.login}’s ${WRAPPED_YEAR} GitHub Wrapped summary`}>
+    <article className={styles.card} data-variant={variant} data-mode="featurevisual_3" aria-label={`${user.login}’s ${WRAPPED_YEAR} GitHub Wrapped summary`}>
+      <CardHalo />
       <div className={styles.main}>
-        <header className={styles.identity}>
+        <header data-card-part="title" className={styles.identity}>
           {isProfile && (
             <div className={styles.avatar}>
               {user.avatarUrl && user.avatarUrl !== failedAvatar ? (
@@ -77,7 +79,7 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
           </div>
         </header>
 
-        <div className={styles.hero}>
+        <div data-card-part="hero" className={styles.hero}>
           <AdaptiveText className={styles.money} value={gitMoney != null && Number.isFinite(gitMoney) && gitMoney >= 0 ? gitMoneyCurrency.format(gitMoney) : "–"} />
           {/* <p>Git Money<span className="sr-only">, entertainment estimate</span></p> */}
         </div>
@@ -85,6 +87,7 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
         {heatmap.cells.length > 0 ? (   
           <div
             className={styles.heatmap}
+            data-card-part="detail"
             style={{ "--weeks": heatmap.weeks } as CSSProperties}
             role="img"
             aria-label={`${WRAPPED_YEAR} GitHub contribution calendar, ${integer.format(heatmap.total)} recorded contributions`}
@@ -94,9 +97,9 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
                 title={`${date}: ${integer.format(count)} contributions`} />
             ))}
           </div>
-        ) : <p className={styles.empty}>Contribution calendar unavailable</p>}
+        ) : <p data-card-part="detail" className={styles.empty}>Contribution calendar unavailable</p>}
 
-        <section className={styles.languages} aria-label="Language distribution">
+        <section data-card-part="detail" className={styles.languages} aria-label="Language distribution">
           {distribution.length > 0 ? (
             <>
               <div className={styles.bar} aria-hidden="true">
@@ -123,7 +126,7 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
           ) : <p className={styles.empty}>No language distribution recorded</p>}
         </section>
 
-        <dl className={styles.pair}>
+        <dl data-card-part="detail" className={styles.pair}>
           <div className={styles.column}>
             <dt className={styles.label}>Commits this year</dt>
             <dd><AdaptiveText className={styles.commits} value={commits === null ? "–" : integer.format(commits)} /></dd>
@@ -134,12 +137,12 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
           </div>
         </dl>
 
-        <div className={styles.pair}>
+        <div data-card-part="detail" className={styles.pair}>
           <RankedList label="Top languages" items={stats.topLanguages ?? []} />
           <RankedList label="Top repositories" items={stats.topRepos ?? []} />
         </div>
 
-        <dl className={`${styles.pair} ${styles.activity}`} data-fit-text-group>
+        <dl data-card-part="detail" className={`${styles.pair} ${styles.activity}`} data-fit-text-group>
           <div className={styles.column}>
             <dt className={styles.label}>Peak day</dt>
             <dd><AdaptiveText className={styles.activityValue} value={favouriteDay ?? "Sunday"} /></dd>
@@ -150,7 +153,7 @@ export function ResultCard({ data, codeAge, variant = "profile" }: SummaryCardPr
           </div>
         </dl>
 
-        <footer className={styles.caption}>githubrapped.vercel.app</footer>
+        <footer data-card-part="detail" className={styles.caption}>githubrapped.vercel.app</footer>
       </div>
       <BrandingStripe compact />
     </article>

@@ -22,7 +22,7 @@ import { PlainTxt } from "@/components/cards/Plain-txt"
 import { PlainTxt2 } from "@/components/cards/Plain-txt2"
 import { StoryCard } from "@/components/cards/story-card"
 import ResultCard, { type SummaryCardVariant } from "@/components/cards/Result"
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import Image from "next/image"
 import Footer from "@/components/landing_ui/Footer";
 import Leaderboard from "@/components/landing_ui/Leaderboard"
@@ -84,7 +84,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
 }) {
   const [selectedCardId, setSelectedCardId] = useState(initialCard)
   const [isViewerOpen, setIsViewerOpen] = useState(false)
-  const [wrapped, setWrapped] = useState<{ data: GitHubData; profilePalette: ProfileCardPalette } | null>(null)
+  const [wrapped, setWrapped] = useState<{ data: GitHubData; profilePalette: ProfileCardPalette; entered: Set<string> } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -164,7 +164,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
       }
 
       const data = await response.json()
-      setWrapped({ data, profilePalette: getRandomProfileCardPalette() })
+      setWrapped({ data, profilePalette: getRandomProfileCardPalette(), entered: new Set() })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong")
     } finally {
@@ -368,7 +368,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                       const slot = preview.slotFor(index)
                       if (Math.abs(slot - preview.anchor) > 1 && index !== currentCard) return null
                       return (
-                        <CardLayer key={id} position={preview.position} index={slot} activeRef={index === currentCard ? cardRef : undefined} preview>
+                        <CardLayer key={id} id={id} entered={wrapped.entered} motionEnabled={!isViewerOpen} position={preview.position} index={slot} activeRef={index === currentCard ? cardRef : undefined} preview>
                           {content}
                         </CardLayer>
                       )

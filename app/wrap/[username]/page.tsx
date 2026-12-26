@@ -39,14 +39,14 @@ export async function generateMetadata({
       siteName: "GitHub Wrapped",
       type: "profile",
       username: decodedUsername,
-      images: [{ url: `${pageUrl}/opengraph-image?v=2`, width: 1200, height: 630, type: "image/png", alt: imageAlt }],
+      images: [{ url: `${pageUrl}/opengraph-image?v=3`, width: 1200, height: 630, type: "image/png", alt: imageAlt }],
     },
 
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [{ url: `${pageUrl}/twitter-image?v=2`, width: 1200, height: 600, type: "image/png", alt: imageAlt }],
+      images: [{ url: `${pageUrl}/twitter-image?v=3`, width: 1200, height: 600, type: "image/png", alt: imageAlt }],
     },
   };
 }

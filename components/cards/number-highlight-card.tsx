@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import { HighlightCard } from "./highlight-card"
+import { CardCount } from "./card-count"
 import styles from "./highlight-card.module.css"
 
 type NumberHighlightCardProps = {
@@ -17,15 +18,15 @@ export function NumberHighlightCard({ mode, eyebrow, value, unit, description, c
 
   return (
     <HighlightCard mode={mode} className={className}>
-      <h2 className={styles.eyebrow}>{eyebrow}</h2>
+      <h2 className={styles.eyebrow} data-card-part="label">{eyebrow}</h2>
       <p className={styles.metric}>
-        <strong className={styles.value} style={{ "--value-length": formattedValue.length } as CSSProperties}>
-          {formattedValue}
+        <strong className={styles.value} data-card-part="metric" style={{ "--value-length": formattedValue.length } as CSSProperties}>
+          <CardCount value={value} />
         </strong>
-        {unit && <span className={styles.description}>{unit}</span>}
+        {unit && <span className={styles.description} data-card-part="unit">{unit}</span>}
       </p>
-      <p className={styles.supportingText}>{description}</p>
-      {supportingText && <p className={styles.supportingText}>{supportingText}</p>}
+      <p className={styles.supportingText} data-card-part="support">{description}</p>
+      {supportingText && <p className={styles.supportingText} data-card-part="support">{supportingText}</p>}
     </HighlightCard>
   )
 }
