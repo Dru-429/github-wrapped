@@ -12,7 +12,6 @@ const activityColors = ['#1f3228', '#285039', '#327b46', '#43a956', '#57c96b'];
 const muted = '#aaa9b1';
 const label = { color: muted, fontSize: 17, fontWeight: 700 };
 const cover = { display: 'flex', position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
-const grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E\")";
 
 const fontFiles = [
   { url: new URL('./social-fonts/inter-latin-400-normal.woff', import.meta.url), weight: 400 },
@@ -26,9 +25,9 @@ async function loadFont(font: (typeof fontFiles)[number]) {
   return { name: 'Inter', data: await response.arrayBuffer(), weight: font.weight };
 }
 
-async function loadLogo() {
+async function loadPng(url: URL) {
   try {
-    const response = await fetch(new URL('../../../public/logo.png', import.meta.url));
+    const response = await fetch(url);
     if (!response.ok) return;
     const bytes = new Uint8Array(await response.arrayBuffer());
     return 'data:image/png;base64,' + btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
@@ -39,8 +38,10 @@ async function loadLogo() {
 
 let assets: Promise<{ fonts: Awaited<ReturnType<typeof loadFont>>[] | undefined; logo: string | undefined }> | undefined;
 function loadAssets() {
-  return assets ??= Promise.all([Promise.all(fontFiles.map(loadFont)).catch(() => undefined), loadLogo()])
-    .then(([fonts, logo]) => ({ fonts, logo }));
+  return assets ??= Promise.all([
+    Promise.all(fontFiles.map(loadFont)).catch(() => undefined),
+    loadPng(new URL('../../../public/logo.png', import.meta.url)),
+  ]).then(([fonts, logo]) => ({ fonts, logo }));
 }
 
 const number = (n?: number) => typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('en-US') : '—';
@@ -59,18 +60,15 @@ function ContributionGrid({ days }: { days: ContributionDay[] | undefined }) {
   const width = (chartWidth - (weeks - 1) * gap) / weeks;
 
   return (
-    <div style={{ position: 'absolute', left: 342, top: 183, display: 'flex', gap }}>
-      {Array.from({ length: weeks }, (_, week) => (
-        <div key={week} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {Array.from({ length: 7 }, (_, day) => {
-            const date = start + (week * 7 + day) * DAY_MS;
-            const count = byDay.get(date) ?? 0;
-            const level = count < 1 ? 0 : count < 3 ? 1 : count < 6 ? 2 : count < 12 ? 3 : 4;
-            return <div key={day} style={{ width, height: 6.5, borderRadius: 0.7, backgroundColor: activityColors[level], opacity: date < firstDay || date >= end ? 0.35 : 1 }} />;
-          })}
-        </div>
-      ))}
-    </div>
+    <svg width={chartWidth} height={58} viewBox={`0 0 ${chartWidth} 58`} style={{ position: 'absolute', left: 342, top: 183 }}>
+      {Array.from({ length: weeks * 7 }, (_, index) => {
+        const date = start + index * DAY_MS;
+        const count = byDay.get(date) ?? 0;
+        const level = count < 1 ? 0 : count < 3 ? 1 : count < 6 ? 2 : count < 12 ? 3 : 4;
+        return <rect key={index} x={Math.floor(index / 7) * (width + gap)} y={index % 7 * 8.5}
+          width={width} height={6.5} rx={0.7} fill={activityColors[level]} opacity={date < firstDay || date >= end ? 0.35 : 1} />;
+      })}
+    </svg>
   );
 }
 
@@ -111,7 +109,7 @@ export async function renderWrappedSocialImage(profile: string, size: { width: n
   const imageAssets = loadAssets();
   let data: GitHubData | undefined;
   if (login) {
-    try { data = await fetchGitHubData(login); }
+    try { data = await fetchGitHubData(login, AbortSignal.timeout(2_500)); }
     catch (error) { console.warn('Could not load Wrapped social image statistics:', error); }
   }
 
@@ -132,7 +130,6 @@ export async function renderWrappedSocialImage(profile: string, size: { width: n
           <div style={{ ...cover, backgroundImage: 'radial-gradient(ellipse 230px 155px at 96% 26%, #553a9e 0%, transparent 100%)' }} />
           <div style={{ ...cover, backgroundImage: 'radial-gradient(ellipse 545px 168px at 88% 106%, #2789af 0%, #353692 50%, transparent 100%)' }} />
           <div style={{ ...cover, backgroundImage: 'radial-gradient(ellipse 120px 145px at 2% 102%, #19a8c8 0%, #5841ab 56%, transparent 100%)' }} />
-          <div style={{ ...cover, backgroundImage: grain, backgroundSize: '160px 160px', opacity: 0.075 }} />
 
           <div style={{ position: 'absolute', left: 54, top: 65, display: 'flex', width: 232, height: 232, border: '3px solid #eee', borderRadius: 116, backgroundColor: '#303034' }}>
             <div style={{ position: 'absolute', left: 77, top: 46, display: 'flex', width: 72, height: 72, borderRadius: 36, backgroundColor: '#a7a8ac' }} />
@@ -177,8 +174,8 @@ export async function renderWrappedSocialImage(profile: string, size: { width: n
     </div>, {
       ...size,
       fonts,
-      headers: { 'Cache-Control': data
-        ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600'
+      headers: { 'Cache-Control': data?.gitMoney != null
+        ? 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
         : 'public, max-age=0, s-maxage=60' },
     }
   );

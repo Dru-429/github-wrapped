@@ -160,9 +160,8 @@ async function getPublicRepositoryStars(userId: string, firstPage: PublicReposit
   return null
 }
 
-export async function fetchGitHubGeneration(username: string, knownNodeId?: string) {
+export async function fetchGitHubGeneration(username: string, knownNodeId?: string, signal = AbortSignal.timeout(15_000)) {
   const fetchedAt = new Date()
-  const signal = AbortSignal.timeout(15_000)
   let userId = knownNodeId
   if (!userId) {
     const idQuery = `
@@ -311,8 +310,8 @@ export async function fetchGitHubGeneration(username: string, knownNodeId?: stri
   return { data, githubId: getGitHubId(userData.databaseId), snapshot }
 }
 
-export async function fetchGitHubData(username: string): Promise<GitHubData> {
-  return (await fetchGitHubGeneration(username)).data
+export async function fetchGitHubData(username: string, signal?: AbortSignal): Promise<GitHubData> {
+  return (await fetchGitHubGeneration(username, undefined, signal)).data
 }
 
 function calculateStats(userData: WrappedUserData, activity: ReturnType<typeof summarizeContributions>) {
