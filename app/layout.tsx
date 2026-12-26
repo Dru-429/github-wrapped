@@ -31,6 +31,8 @@ const bebas = Bebas_Neue({
   display: "swap",
 });
 
+const portfolioUrl = "https://dhruvx.studio/";
+
 export const metadata: Metadata = {
   title: `GitHub Wrapped ${WRAPPED_YEAR}`,
   description: "Generate a Spotify-inspired GitHub Wrapped for any username — top repos, languages, commit streaks, and a shareable image.",
@@ -60,7 +62,7 @@ export const metadata: Metadata = {
     "Dhruv Sahoo",
     "Spotify Style GitHub Wrapped"
   ],
-  authors: [{ name: "Dhruv Sahoo", url: "https://www.dhruvsahoo.me/" }],
+  authors: [{ name: "Dhruv Sahoo", url: portfolioUrl }],
   creator: "Dhruv Sahoo",
   openGraph: {
     title: `GitHub Wrapped ${WRAPPED_YEAR}`,
@@ -104,7 +106,7 @@ const jsonLd = {
   author: {
     "@type": "Person",
     name: "Dhruv Sahoo",
-    url: "https://www.dhruvsahoo.me/",
+    url: portfolioUrl,
     sameAs: [
       "https://x.com/10xdhruv",
       "https://www.linkedin.com/in/dhruvsahoo/",

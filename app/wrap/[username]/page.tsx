@@ -23,7 +23,6 @@ export async function generateMetadata({
 
   const pageUrl = `${baseUrl}/wrap/${encodeURIComponent(decodedUsername)}`;
 
-  const ogImageUrl = `${pageUrl}/opengraph-image`;
 
   return {
     title,
@@ -39,21 +38,13 @@ export async function generateMetadata({
       url: pageUrl,
       siteName: "GitHub Wrapped",
       type: "profile",
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: `${decodedUsername}'s GitHub Wrapped`,
-        },
-      ],
+      username: decodedUsername,
     },
 
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImageUrl],
     },
   };
 }
