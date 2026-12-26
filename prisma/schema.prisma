@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["wrapped_stats"]
+}
+
+model Leaderboard {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  githubId          String
+  username          String
+  name              String?
+  avatarUrl         String
+  favouriteLanguage String?
+  totalCommits      Int
+  gitMoney          Decimal
+  year              Int
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+  lastGeneratedAt   DateTime @db.Timestamptz(3)
+
+  @@unique([githubId, year])
+  @@index([year, lastGeneratedAt])
+  @@index([year, totalCommits(sort: Desc)])
+  @@schema("wrapped_stats")
+}
+
+model CodingProfile {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  githubId             String
+  username             String
+  languageDistribution Json
+  favouriteWeekday     Int?
+  favouriteMonth       Int?
+  totalCommits         Int
+  totalPRs             Int
+  totalIssues          Int
+  gitMoney             Decimal
+  /// Seven positions ordered Monday through Sunday.
+  weekdayDistribution  Int[]
+  /// Twelve positions ordered January through December.
+  monthlyDistribution  Int[]
+  longestStreak        Int
+  activeDays           Int
+  year                 Int
+  matchingEnabled      Boolean  @default(false)
+  createdAt            DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([githubId, year])
+  @@index([year, matchingEnabled, totalCommits])
+  @@schema("wrapped_stats")
+}

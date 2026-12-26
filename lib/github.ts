@@ -2,6 +2,8 @@ import type { ContributionDay, GitHubData, GitHubUser, GitHubStats, Repository, 
 import { MONTH_NAMES, WRAPPED_YEAR } from "./constants"
 import { calculateGitMoney } from "./git-money"
 import { getLanguageShares } from "./language-usage"
+import { summarizeContributions } from "./contribution-stats"
+import { fetchGitHub, getGitHubId, githubResponseError, GitHubRequestError } from "./github-request"
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql"
 
@@ -26,6 +28,7 @@ const publicRepositoryFields = `{
 }`
 
 type WrappedUserData = {
+  databaseId: number | null
   name: string | null
   login: string
   avatarUrl: string
@@ -45,48 +48,75 @@ type WrappedUserData = {
   }
 }
 
+export type GitHubSnapshot = {
+  fetchedAt: Date
+  username: string
+  name: string | null
+  avatarUrl: string
+  favouriteLanguage: string | null
+  languageDistribution: Record<string, number>
+  totalCommits: number
+  totalPRs: number
+  totalIssues: number
+  gitMoney: number | null
+  weekdayDistribution: number[]
+  monthlyDistribution: number[]
+  favouriteWeekday: number | null
+  favouriteMonth: number | null
+  longestStreak: number
+  activeDays: number
+}
+
 async function graphqlQuery<Result>(
   query: string,
   variables: Record<string, string>,
+  signal: AbortSignal,
   optionalUserField?: string,
 ): Promise<Result> {
   if (!process.env.GITHUB_TOKEN) {
-    throw new Error("GITHUB_TOKEN environment variable is required for GraphQL queries")
+    throw new GitHubRequestError("GitHub GraphQL is unavailable", 503)
   }
 
-  const response = await fetch(GITHUB_GRAPHQL_ENDPOINT, {
+  const response = await fetchGitHub(GITHUB_GRAPHQL_ENDPOINT, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ query, variables }),
+    signal,
   })
 
+  const data = await response.json().catch(() => null)
+  const errors: { message: string; type?: string; path?: (string | number)[] }[] = data?.errors ?? []
   if (!response.ok) {
-    throw new Error(`GraphQL request failed: ${response.statusText}`)
+    const rateLimited = response.status === 403 && /rate limit/i.test(data?.message ?? errors[0]?.message ?? "")
+    throw githubResponseError(response, "GitHub GraphQL request failed", rateLimited)
   }
-
-  const data = await response.json()
-
-  const errors: { message: string; path?: (string | number)[] }[] = data.errors ?? []
   const requiredErrors = errors.filter(({ path }) =>
     !optionalUserField || path?.[0] !== "user" || path[1] !== optionalUserField,
   )
 
   if (requiredErrors.length > 0) {
-    console.error("[v0] GraphQL errors:", requiredErrors)
-    throw new Error(requiredErrors[0].message)
+    const rateLimited = requiredErrors.some(({ type, message }) =>
+      type === "RATE_LIMITED" || /rate limit/i.test(message),
+    )
+    if (rateLimited) throw githubResponseError(response, "GitHub GraphQL request failed", true)
+    if (requiredErrors.every(({ type }) => type === "NOT_FOUND")) {
+      throw new GitHubRequestError("GitHub user not found", 404)
+    }
+    throw new GitHubRequestError("GitHub GraphQL request failed", 502)
   }
 
   if (errors.length > 0 && optionalUserField && data.data?.user) {
     data.data.user[optionalUserField] = null
   }
 
+  if (!data?.data) throw new GitHubRequestError("GitHub returned no GraphQL data", 502)
   return data.data
 }
 
-async function getPublicRepositoryStars(username: string, firstPage?: PublicRepositoryStars | null): Promise<number | null> {
+async function getPublicRepositoryStars(userId: string, firstPage: PublicRepositoryStars | null | undefined, signal: AbortSignal): Promise<number | null> {
   let page = firstPage
   const totalCount = page?.totalCount
   const repositories = new Set<string>()
@@ -112,12 +142,14 @@ async function getPublicRepositoryStars(username: string, firstPage?: PublicRepo
 
     try {
       const result = await graphqlQuery<{ user: { publicOriginalRepositories: PublicRepositoryStars | null } | null }>(`
-        query GetPublicRepositoryStars($userName: String!, $after: String!) {
-          user(login: $userName) {
-            publicOriginalRepositories: repositories(${publicRepositoryFilter}, after: $after) ${publicRepositoryFields}
+        query GetPublicRepositoryStars($userId: ID!, $after: String!) {
+          user: node(id: $userId) {
+            ... on User {
+              publicOriginalRepositories: repositories(${publicRepositoryFilter}, after: $after) ${publicRepositoryFields}
+            }
           }
         }
-      `, { userName: username, after })
+      `, { userId, after }, signal)
       page = result.user?.publicOriginalRepositories
     } catch (error) {
       console.warn("Could not load public repository stars for Git Money:", error)
@@ -128,9 +160,11 @@ async function getPublicRepositoryStars(username: string, firstPage?: PublicRepo
   return null
 }
 
-export async function fetchGitHubData(username: string): Promise<GitHubData> {
-  try {
-    // First, fetch the user's GraphQL ID
+export async function fetchGitHubGeneration(username: string, knownNodeId?: string) {
+  const fetchedAt = new Date()
+  const signal = AbortSignal.timeout(15_000)
+  let userId = knownNodeId
+  if (!userId) {
     const idQuery = `
       query GetUserId($userName: String!) {
         user(login: $userName) {
@@ -138,25 +172,25 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
         }
       }
     `
-    const idResult = await graphqlQuery<{ user: { id: string } | null }>(idQuery, { userName: username })
-    const userId = idResult?.user?.id
+    const idResult = await graphqlQuery<{ user: { id: string } | null }>(idQuery, { userName: username }, signal)
+    userId = idResult.user?.id
+    if (!userId) throw new GitHubRequestError("GitHub user not found", 404)
+  }
 
-    if (!userId) {
-      throw new Error("User not found")
-    }
+  const yearStart = Date.UTC(WRAPPED_YEAR, 0, 1)
+  const yearEnd = Date.UTC(WRAPPED_YEAR + 1, 0, 1) - 1
+  const from = new Date(yearStart).toISOString()
+  const to = new Date(Math.max(yearStart, Math.min(fetchedAt.getTime(), yearEnd))).toISOString()
 
-    const yearStart = Date.UTC(WRAPPED_YEAR, 0, 1)
-    const yearEnd = Date.UTC(WRAPPED_YEAR + 1, 0, 1) - 1
-    const from = new Date(yearStart).toISOString()
-    const to = new Date(Math.max(yearStart, Math.min(Date.now(), yearEnd))).toISOString()
-
-    const userDataQuery = `
-      query GetUserData(
-        $userName: String!, $authorId: ID!,
-        $from: DateTime!, $to: DateTime!,
-        $since: GitTimestamp!, $until: GitTimestamp!
-      ) {
-        user(login: $userName) {
+  const userDataQuery = `
+    query GetUserData(
+      $authorId: ID!,
+      $from: DateTime!, $to: DateTime!,
+      $since: GitTimestamp!, $until: GitTimestamp!
+    ) {
+      user: node(id: $authorId) {
+        ... on User {
+          databaseId
           name
           login
           avatarUrl
@@ -204,62 +238,91 @@ export async function fetchGitHubData(username: string): Promise<GitHubData> {
           }
         }
       }
-    `
-
-    const result = await graphqlQuery<{ user: WrappedUserData | null }>(userDataQuery, {
-      userName: username,
-      authorId: userId,
-      from,
-      to,
-      since: from,
-      until: to,
-    }, "publicOriginalRepositories")
-    const userData = result.user
-
-    if (!userData) {
-      throw new Error("User not found")
     }
+  `
 
-    const user: GitHubUser = {
-      name: userData.name || userData.login,
-      login: userData.login,
-      avatarUrl: userData.avatarUrl,
-      bio: userData.bio || "",
-      location: userData.location || "",
-      followers: userData.followers?.totalCount,
-      following: userData.following.totalCount,
-      profileUrl: userData.url,
-      createdAt: userData.createdAt,
-    }
+  const result = await graphqlQuery<{ user: WrappedUserData | null }>(userDataQuery, {
+    authorId: userId,
+    from,
+    to,
+    since: from,
+    until: to,
+  }, signal, "publicOriginalRepositories")
+  const userData = result.user
 
-    // Process repositories and calculate stats
-    const stats = calculateStats(userData, from.slice(0, 10), to.slice(0, 10))
-
-    const stars = await getPublicRepositoryStars(username, userData.publicOriginalRepositories)
-    const millisecondsPerYear = 365.2425 * 24 * 60 * 60 * 1000
-    const accountAge = (Date.parse(to) - Date.parse(userData.createdAt)) / millisecondsPerYear
-    const gitMoney = calculateGitMoney({
-      stars,
-      commits: stats.totalCommits,
-      followers: userData.followers?.totalCount,
-      accountAge,
-    })
-    return { user, stats, gitMoney }
-  } catch (error) {
-    console.error("[v0] Error fetching GitHub data:", error)
-    throw error
+  if (!userData?.login) {
+    throw new GitHubRequestError("GitHub user not found", 404)
   }
+
+  const user: GitHubUser = {
+    name: userData.name || userData.login,
+    login: userData.login,
+    avatarUrl: userData.avatarUrl,
+    bio: userData.bio || "",
+    location: userData.location || "",
+    followers: userData.followers?.totalCount,
+    following: userData.following.totalCount,
+    profileUrl: userData.url,
+    createdAt: userData.createdAt,
+  }
+
+  const contributions = userData.contributionsCollection
+  const calendar = contributions.contributionCalendar?.weeks?.flatMap((week) => week.contributionDays) ?? []
+  const activity = summarizeContributions(calendar, from.slice(0, 10), to.slice(0, 10), userData.createdAt)
+  const { stats, languageShares } = calculateStats(userData, activity)
+
+  const stars = await getPublicRepositoryStars(userId, userData.publicOriginalRepositories, signal)
+  const millisecondsPerYear = 365.2425 * 24 * 60 * 60 * 1000
+  const accountAge = (Date.parse(to) - Date.parse(userData.createdAt)) / millisecondsPerYear
+  const gitMoney = calculateGitMoney({
+    stars,
+    commits: stats.totalCommits,
+    followers: userData.followers?.totalCount,
+    accountAge,
+  })
+  const data: GitHubData = { user, stats, gitMoney }
+
+  const { totalCommitContributions, totalIssueContributions, totalPullRequestContributions } = contributions
+  const complete = activity.complete && userData.repositories.nodes?.every((repo) => repo != null) &&
+    [totalCommitContributions, totalIssueContributions, totalPullRequestContributions]
+      .every((count) => Number.isSafeInteger(count) && count >= 0)
+  languageShares.sort((a, b) =>
+    b.percentage - a.percentage || a.name.localeCompare(b.name),
+  )
+  const snapshot: GitHubSnapshot | null = complete ? {
+    fetchedAt,
+    username: userData.login,
+    name: userData.name,
+    avatarUrl: userData.avatarUrl,
+    favouriteLanguage: languageShares[0]?.name ?? null,
+    languageDistribution: Object.fromEntries(languageShares.map(({ name, percentage }) => [name, percentage])),
+    totalCommits: totalCommitContributions,
+    totalPRs: totalPullRequestContributions,
+    totalIssues: totalIssueContributions,
+    gitMoney,
+    weekdayDistribution: activity.weekdayDistribution,
+    monthlyDistribution: activity.monthlyDistribution,
+    favouriteWeekday: activity.favouriteWeekday,
+    favouriteMonth: activity.favouriteMonth,
+    longestStreak: activity.longestStreak,
+    activeDays: activity.activeDays,
+  } : null
+
+  return { data, githubId: getGitHubId(userData.databaseId), snapshot }
 }
 
-function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: string): GitHubStats {
+export async function fetchGitHubData(username: string): Promise<GitHubData> {
+  return (await fetchGitHubGeneration(username)).data
+}
+
+function calculateStats(userData: WrappedUserData, activity: ReturnType<typeof summarizeContributions>) {
   const repos = userData.repositories.nodes ?? []
   const contributions = userData.contributionsCollection
 
   let repoCommitCount = 0
   const languageCounts: Record<string, number> = Object.create(null)
   const repoCommits: Repository[] = []
-  const monthlyCommits: number[] = new Array(12).fill(0)
-  const weekdayCommits: number[] = new Array(7).fill(0)
+  const { contributionDays, longestStreak, currentStreak, monthlyDistribution: monthlyCommits, weekdayDistribution } = activity
 
   for (const repo of repos) {
     if (!repo) continue
@@ -278,28 +341,13 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
     }
   }
 
-  let longestStreak = 0
-  let currentStreak = 0
-  const contributionDays: ContributionDay[] = []
-  for (const week of contributions.contributionCalendar?.weeks ?? []) {
-    for (const day of week.contributionDays) {
-      if (day.date < firstDay || day.date > lastDay) continue
-      contributionDays.push(day)
-
-      const date = new Date(day.date)
-      monthlyCommits[date.getUTCMonth()] += day.contributionCount
-      weekdayCommits[date.getUTCDay()] += day.contributionCount
-      currentStreak = day.contributionCount > 0 ? currentStreak + 1 : 0
-      longestStreak = Math.max(longestStreak, currentStreak)
-    }
-  }
-
   // Sort repos by commits
   repoCommits.sort((a, b) => b.commits - a.commits)
   const topRepos = repoCommits.slice(0, 5)
 
   // Calculate language percentages
-  const topLanguages: Language[] = getLanguageShares(languageCounts)
+  const languageShares = getLanguageShares(languageCounts)
+  const topLanguages: Language[] = languageShares
     .map(({ name, percentage }) => ({
       name,
       percentage: Math.round(percentage),
@@ -313,11 +361,11 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
   const Q3 = monthlyCommits.slice(6, 9).reduce((a, b) => a + b, 0)
   const Q4 = monthlyCommits.slice(9, 12).reduce((a, b) => a + b, 0)
 
-  const peakMonthIndex = monthlyCommits.indexOf(Math.max(...monthlyCommits))
+  const peakMonthIndex = activity.favouriteMonth ?? 0
 
   // Calculate weekday vs weekend from contribution data
-  const weekdayTotal = weekdayCommits[1] + weekdayCommits[2] + weekdayCommits[3] + weekdayCommits[4] + weekdayCommits[5]
-  const weekendTotal = weekdayCommits[0] + weekdayCommits[6]
+  const weekdayTotal = weekdayDistribution.slice(0, 5).reduce((sum, count) => sum + count, 0)
+  const weekendTotal = weekdayDistribution[5] + weekdayDistribution[6]
   const totalContributionsCount = weekdayTotal + weekendTotal
 
   let weekdayPercent = 70 // fallback
@@ -325,11 +373,13 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
     weekdayPercent = Math.round((weekdayTotal / totalContributionsCount) * 100)
   }
 
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-  const peakDayIndex = weekdayCommits.indexOf(Math.max(...weekdayCommits))
-  const mostActiveDay = totalContributionsCount > 0 ? dayNames[peakDayIndex] : "Monday"
+  const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+  const peakDayIndex = activity.favouriteWeekday ?? 0
+  const mostActiveDay = totalContributionsCount > 0 && weekdayDistribution[6] === weekdayDistribution[peakDayIndex]
+    ? "Sunday"
+    : dayNames[peakDayIndex]
 
-  return {
+  const stats: GitHubStats = {
     totalCommits: contributions.totalCommitContributions,
     longestStreak,
     currentStreak,
@@ -352,4 +402,5 @@ function calculateStats(userData: WrappedUserData, firstDay: string, lastDay: st
     weekdayPercent,
     mostActiveDay,
   }
+  return { stats, languageShares }
 }

@@ -23,9 +23,9 @@ export default function LandingPage({ sponsors }: { sponsors: ReactNode }) {
         </div>
         <TerminalReadme />
         <Features />  {/* Feature + Gallery + Reviews + Faq */}
-        <Gallery /> 
-        <Working />
         <Reviews />
+        <Gallery /> 
+        {/* <Working /> */}
         <Faq />
         <Footer />
       </div>

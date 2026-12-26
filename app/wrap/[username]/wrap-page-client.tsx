@@ -192,7 +192,7 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
               className='object-cover'
               priority
             />
-            <p className='font-display text-3xl font-black text-ink animate-pulse'>LET ME COOOK ...</p>
+            {/* <p className='font-display text-3xl font-black text-ink animate-pulse'>LET ME COOOK ...</p> */}
           </div>
         )}
 
