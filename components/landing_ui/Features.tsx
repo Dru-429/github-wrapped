@@ -7,7 +7,7 @@ const features = [
   {
     icon: Layers,
     title: "Github API",
-    note: "Single click data fetch. Nothing stored, ever.",
+    note: "Fetch your GitHub profile and yearly activity with one click.",
     color: "var(--lime)",
     bg: "var(--nuit)",
     rotate: -2.5,
