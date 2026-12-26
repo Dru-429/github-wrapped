@@ -24,6 +24,7 @@ import ResultCard, { type SummaryCardVariant } from "@/components/cards/Result"
 import { motion } from 'framer-motion'
 import Image from "next/image"
 import Footer from "@/components/landing_ui/Footer";
+import Leaderboard from "@/components/landing_ui/Leaderboard"
 import { CardLayer, WrappedCardViewer } from "./wrapped-card-viewer"
 import { useCardAutoplay, useCardMotion } from "./wrapped-card-motion"
 import { downloadWrappedCard } from "./wrapped-card-export"
@@ -339,11 +340,12 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                 </button>
               </div>
             </div>
-
-            <Footer />
-
           </div>
         )}
+        <div className="px-4 md:px-0">
+          <Leaderboard />
+        </div>
+        {!isLoading && !error && wrapped && <Footer />}
       </main>
       {isViewerOpen && activeCard && (
         <WrappedCardViewer

@@ -196,7 +196,7 @@ export default function Hero() {
           className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 font-mono text-[10px]  tracking-widest text-ink/50"
         >
           <FileCode2 className="h-3.5 w-3.5" />
-          one click fetch · nothing stored · free forever
+          one click fetch · free forever
         </motion.p>
       </motion.div>
     </section>

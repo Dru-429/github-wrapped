@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { WRAPPED_YEAR } from "@/lib/constants"
+import type { LeaderboardPage } from "@/lib/leaderboard"
 import { getPrisma } from "@/lib/prisma"
 
 export const dynamic = "force-dynamic"
@@ -18,6 +19,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Period must be 24h or 7d" }, { status: 400 })
   }
 
+  const sort = params.get("sort") ?? "commits"
+  if (sort !== "commits" && sort !== "gitMoney") {
+    return NextResponse.json({ error: "Sort must be commits or gitMoney" }, { status: 400 })
+  }
+
   const limit = positiveInteger(params.get("limit"), 20)
   const page = positiveInteger(params.get("page"), 1)
   const skip = (page - 1) * limit
@@ -29,9 +35,9 @@ export async function GET(request: Request) {
   try {
     const entries = await getPrisma().leaderboard.findMany({
       where: { year: WRAPPED_YEAR, lastGeneratedAt: { gte: cutoff } },
-      orderBy: [{ totalCommits: "desc" }, { githubId: "asc" }],
+      orderBy: [sort === "gitMoney" ? { gitMoney: "desc" } : { totalCommits: "desc" }, { githubId: "asc" }],
       skip,
-      take: limit,
+      take: limit + 1,
       select: {
         username: true,
         name: true,
@@ -42,8 +48,9 @@ export async function GET(request: Request) {
       },
     })
 
-    return NextResponse.json({
-      entries: entries.map((entry, index) => ({ ...entry, rank: skip + index + 1, gitMoney: entry.gitMoney.toNumber() })),
+    return NextResponse.json<LeaderboardPage>({
+      entries: entries.slice(0, limit).map((entry, index) => ({ ...entry, rank: skip + index + 1, gitMoney: entry.gitMoney.toNumber() })),
+      hasMore: entries.length > limit,
     })
   } catch (error) {
     console.error("Could not load leaderboard:", error)

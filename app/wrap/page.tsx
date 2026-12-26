@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, Stars } from "lucide-react";
 import { useRouter } from "next/navigation";
 import DevCounts, { bumpCount } from "@/components/ui/DevCounts";
+import Leaderboard from "@/components/landing_ui/Leaderboard";
 import Navbar from "@/components/landing_ui/Navbar";
 import { WRAPPED_YEAR } from "@/lib/constants";
 import { useState } from "react";
@@ -46,8 +47,8 @@ export default function WrapperPage() {
   };
 
   return (
-    <main className="bg-grid h-screen w-screen overflow-hidden bg-background">
-      <div className="mx-auto flex h-full max-w-7xl flex-col px-4 py-4 md:px-8 md:py-6">
+    <main className="bg-grid min-h-svh bg-background">
+      <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-4 py-4 md:px-8 md:py-6">
         <Navbar />
 
         <section className="boxy mt-4 flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -153,6 +154,9 @@ export default function WrapperPage() {
 
           </div>
         </section>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 pb-10 md:px-8">
+        <Leaderboard />
       </div>
     </main>
   );

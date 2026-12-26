@@ -10,7 +10,7 @@ export default function Gallery () {
   const boardRef = useRef<HTMLDivElement>(null)
 
   return (
-    <section className='mt-40'>
+    <section className='mt-10'>
       <div
         ref={boardRef}
         className='boxy relative h-[500px] w-full overflow-hidden md:h-[640px]'
