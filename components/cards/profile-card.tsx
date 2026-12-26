@@ -47,7 +47,7 @@ export function ProfileCard({ data, palette }: { data: GitHubData; palette: Prof
   const location = user.location?.trim() || ""
 
   return (
-    <article className={styles.ticket} data-mode="featurevisual_2">
+    <article className={`${styles.ticket} ${styles.silhouette}`} data-mode="featurevisual_2">
       <div className={highlightStyles.grain} aria-hidden="true" />
 
       <div className={styles.profile}>

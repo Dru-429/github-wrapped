@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, type MouseEvent } from "react"
 import { Github, Download, ChevronLeft, ChevronRight, Twitter, Linkedin, Copy, Check, Maximize, Play } from "lucide-react"
 import { getRandomProfileCardPalette, ProfileCard, type ProfileCardPalette } from "@/components/cards/profile-card"
+import profileStyles from "@/components/cards/profile-card.module.css"
 import { TopReposCard } from "@/components/cards/top-repos-card"
 import { TopLanguagesCard } from "@/components/cards/top-languages-card"
 import { CodeAgeCard } from "@/components/cards/code-age-card"
@@ -28,13 +29,14 @@ import Leaderboard from "@/components/landing_ui/Leaderboard"
 import { CardLayer, WrappedCardViewer } from "./wrapped-card-viewer"
 import { useCardAutoplay, useCardMotion } from "./wrapped-card-motion"
 import { downloadWrappedCard } from "./wrapped-card-export"
+import { WrappedMusicButton } from "./wrapped-music-button"
 import styles from "./wrapped-card-viewer.module.css"
 
 function getCards(data: GitHubData, profilePalette: ProfileCardPalette, summaryVariant: SummaryCardVariant) {
   const codeAge = calculateCodeAge(data.stats.languageUsage)
 
   return [
-    { id: "1", title: "Profile", content: <ProfileCard data={data} palette={profilePalette} /> },
+    { id: "1", title: "Profile", frameClassName: profileStyles.silhouette, content: <ProfileCard data={data} palette={profilePalette} /> },
     { id: "9", title: "Opening Statement", content: <PlainTxt2 /> },
     { id: "4", title: "Total Commits", content: <CommitRaceCard data={data} /> },
     { id: "2", title: "Lines of Code", content: <LOCCard data={data} /> },
@@ -86,6 +88,9 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const musicRef = useRef<HTMLAudioElement>(null)
+  const [musicPlaying, setMusicPlaying] = useState(false)
+  const [musicError, setMusicError] = useState(false)
   const cards = wrapped ? getCards(wrapped.data, wrapped.profilePalette, summaryVariant) : []
   const totalCards = cards.length
   const currentCard = Math.max(0, cards.findIndex(({ id }) => id === selectedCardId))
@@ -104,6 +109,28 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
   const openViewer = (event: MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus({ preventScroll: true })
     setIsViewerOpen(true)
+  }
+
+  useEffect(() => {
+    const music = musicRef.current
+    return () => music?.pause()
+  }, [])
+
+  const toggleMusic = () => {
+    const music = musicRef.current
+    if (!music) return
+    if (!music.paused) {
+      music.pause()
+      return
+    }
+
+    setMusicError(false)
+    if (music.error) music.load()
+    void music.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return
+      setMusicPlaying(false)
+      setMusicError(true)
+    })
   }
 
   const handleDownload = async () => {
@@ -179,6 +206,18 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
 
   return (
     <div className={`bg-grid min-h-screen bg-background pb-20 [&_button:not(:disabled)]:cursor-pointer ${styles.page}`}>
+      <audio
+        ref={musicRef}
+        src="/assets/wrapped-music.m4a"
+        preload="none"
+        loop
+        onPlay={() => setMusicPlaying(true)}
+        onPause={() => setMusicPlaying(false)}
+        onError={() => {
+          setMusicPlaying(false)
+          setMusicError(true)
+        }}
+      />
       {/* Navbar */}
       <Navbar />
 
@@ -272,6 +311,14 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
                     Play
                   </button>
 
+                  <WrappedMusicButton
+                    playing={musicPlaying}
+                    onToggle={toggleMusic}
+                    className={`boxy-sm flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 text-sm font-bold text-ink hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${musicPlaying ? "bg-lime" : "bg-cream"}`}
+                    showLabel
+                  />
+                  {musicError && <p role="status" className="text-sm text-ink">Music could not play.</p>}
+
                   {/* Action Buttons */}
                   <div className='flex flex-row md:flex-col gap-3 md:gap-4 w-full'>
                     <button
@@ -352,6 +399,9 @@ export function WrapPageClient({ username, initialCard, summaryVariant }: {
           currentCard={currentCard}
           shareCardId={activeCard.id}
           cards={cards}
+          musicPlaying={musicPlaying}
+          musicError={musicError}
+          onToggleMusic={toggleMusic}
           onNavigate={setCurrentCard}
           onClose={() => setIsViewerOpen(false)}
         />
