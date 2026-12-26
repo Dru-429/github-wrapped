@@ -101,11 +101,10 @@ export function useWrappedCardAnimation(
       const vertical = motif === "waves"
       const x = (vertical ? 0.014 : motif === "ribbons" ? 0.055 : 0.035) * width * direction
       const y = (vertical ? 0.055 : 0.025) * width * direction
-      const angle = motif === "ribbons" || motif === "swirl" ? 4 * direction : 0
       track(node, animateMini(node, {
         translate: ["0px 0px", `${x}px ${y}px`, "0px 0px", `${-x}px ${-y}px`, "0px 0px"],
-        scale: [1, 1.07, 1, 1.045, 1],
-        rotate: ["0deg", `${angle}deg`, "0deg", `${-angle}deg`, "0deg"],
+        // Keep the light layer covering the card as it drifts sideways.
+        scale: [1, 1.12, 1, 1.12, 1],
         opacity: [1, 0.87, 1, 0.91, 1],
       }, {
         delay: (firstEntry ? emerge / 1000 : 0) + index * 0.8,
