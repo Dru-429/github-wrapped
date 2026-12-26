@@ -6,6 +6,8 @@ import { Github } from "lucide-react"
 import type { GitHubData } from "@/lib/types"
 import { BrandingStripe, WRAPPED_STRIPE_GRADIENT } from "./branding-stripe"
 import highlightStyles from "./highlight-card.module.css"
+import { CardHalo } from "./card-halo"
+import motionStyles from "./card-animation.module.css"
 import styles from "./profile-card.module.css"
 
 export type ProfileCardPalette = {
@@ -47,7 +49,8 @@ export function ProfileCard({ data, palette }: { data: GitHubData; palette: Prof
   const location = user.location?.trim() || ""
 
   return (
-    <article className={`${styles.ticket} ${styles.silhouette}`} data-mode="featurevisual_2">
+    <article className={`${styles.ticket} ${styles.silhouette}`} data-mode="featurevisual_2" data-card-part="panel">
+      <CardHalo color={palette.textColor} />
       <div className={highlightStyles.grain} aria-hidden="true" />
 
       <div className={styles.profile}>
@@ -57,12 +60,13 @@ export function ProfileCard({ data, palette }: { data: GitHubData; palette: Prof
               <Image
                 src={user.avatarUrl}
                 alt={`${name}’s GitHub avatar`}
+                data-card-part="portrait"
                 fill
                 sizes="(max-width: 400px) 68vw, 272px"
                 onError={() => setFailedAvatar(user.avatarUrl)}
               />
             ) : (
-              <Github className={styles.portraitFallback} aria-hidden="true" />
+              <Github className={styles.portraitFallback} data-card-part="portrait" aria-hidden="true" />
             )}
           </div>
         </div>
@@ -70,28 +74,30 @@ export function ProfileCard({ data, palette }: { data: GitHubData; palette: Prof
         <div className={styles.details} style={{ color: palette.textColor }}>
           <h2
             className={styles.name}
+            data-card-part="name"
             title={name}
             style={{ "--name-length": Array.from(name).length } as CSSProperties}
           >
             {name}
           </h2>
-          <p className={styles.handle} title={user.login}>{user.login}</p>
+          <p data-card-part="name" className={styles.handle} title={user.login}>{user.login}</p>
 
           <dl className={styles.metrics}>
-            <div className={styles.metric}>
+            <div data-card-part="detail" className={styles.metric}>
               <dt>Followers</dt>
               <dd>{user.followers?.toLocaleString() ?? "–"}</dd>
             </div>
-            <div className={styles.metric}>
+            <div data-card-part="detail" className={styles.metric}>
               <dt>Following</dt>
               <dd>{(user.following ?? 0).toLocaleString()}</dd>
             </div>
           </dl>
 
-          <p className={styles.location} title={location}>{location}</p>
+          <p data-card-part="detail" className={styles.location} title={location}>{location}</p>
         </div>
       </div>
 
+      <div className={motionStyles.effects} aria-hidden="true" data-card-effects />
       <BrandingStripe gradient={palette.stripGradient} />
     </article>
   )

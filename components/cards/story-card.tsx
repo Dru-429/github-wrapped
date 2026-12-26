@@ -15,8 +15,8 @@ export function StoryCard({ mode, headline, supportingText, palette, background 
 
   return (
     <HighlightCard mode={mode} className={className}>
-      <h2 className={styles.statement}>{headline}</h2>
-      <p className={styles.description}>{supportingText}</p>
+      <h2 data-card-part="title" className={styles.statement}>{headline}</h2>
+      <p data-card-part="support" className={styles.description}>{supportingText}</p>
     </HighlightCard>
   )
 }

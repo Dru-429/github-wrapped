@@ -1,18 +1,35 @@
 import type { ReactNode } from "react"
 import { Github } from "lucide-react"
+import type { CardMode } from "./card-animation-presets"
 import styles from "./highlight-card.module.css"
 
 type HighlightCardProps = {
-  mode: "numberhighlight_1" | "numberhighlight_2" | "numberhighlight_3" | "numberhighlight_4" | "sentencehighlight_1" | "sentencehighlight_2" | "sentencehighlight_4" | "rankedlist_2" | "rankedlist_4"
+  mode: CardMode
+  motionMode?: CardMode
   className?: string
   describedBy?: string
   children: ReactNode
 }
 
-export function HighlightCard({ mode, className, describedBy, children }: HighlightCardProps) {
+export function HighlightCard({ mode, motionMode, className, describedBy, children }: HighlightCardProps) {
+  const edgeLights = mode === "sentencehighlight_2" || mode === "numberhighlight_3" || mode === "numberhighlight_4" || mode === "rankedlist_2"
   return (
-    <article className={className ? `${styles.card} ${className}` : styles.card} data-mode={mode} aria-describedby={describedBy}>
-      <div className={styles.light} aria-hidden="true" />
+    <article className={className ? `${styles.card} ${className}` : styles.card} data-mode={mode} data-motion-mode={motionMode} aria-describedby={describedBy}>
+      <div className={styles.light} aria-hidden="true" data-card-light>
+        {mode === "numberhighlight_1" && <div className={styles.outerWaves} data-card-drift="bottom" />}
+        <div className={styles.lightField} data-card-drift />
+        {(edgeLights || mode === "rankedlist_4") && (
+          <div className={styles.lightDrift} data-card-drift="top">
+            <div className={styles.topLight} data-card-sweep={mode !== "numberhighlight_4" ? "" : undefined} />
+          </div>
+        )}
+        {edgeLights && (
+          <div className={styles.lightDrift} data-card-drift="bottom">
+            <div className={styles.bottomLight} data-card-sweep={mode !== "numberhighlight_4" ? "" : undefined} />
+          </div>
+        )}
+        {mode === "sentencehighlight_1" && <div className={styles.arch} />}
+      </div>
       <div className={styles.grain} aria-hidden="true" />
       <div className={styles.content}>{children}</div>
 

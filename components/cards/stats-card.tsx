@@ -14,14 +14,14 @@ export function StatsCard({ data }: { data: GitHubData }) {
 
   return (
     <HighlightCard mode="sentencehighlight_1">
-      <h2 className={styles.heading}>Your top contributions</h2>
+      <h2 data-card-part="title" className={styles.heading}>Your top contributions</h2>
 
       <dl className={styles.stats}>
         {items.map(({ label, value }) => {
           const formatted = value.toLocaleString()
 
           return (
-            <div key={label} className={styles.stat}>
+            <div data-card-part="row" key={label} className={styles.stat}>
               <dt className={styles.label}>{label}</dt>
               <dd className={styles.value} style={{ "--value-length": formatted.length } as CSSProperties}>
                 {formatted}

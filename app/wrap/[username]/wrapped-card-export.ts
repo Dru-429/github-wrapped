@@ -1,19 +1,16 @@
 import html2canvas from "html2canvas-pro"
+import { settleCardClone } from "@/components/cards/card-animation"
 import { fitWrappedText } from "@/lib/fit-text"
 
 export async function downloadWrappedCard(card: HTMLElement, cardNumber: number, fitted = false) {
-  await Promise.all([
-    card.ownerDocument.fonts.ready,
-    ...Array.from(card.querySelectorAll("img"), (image) => image.decode().catch(() => undefined)),
-  ])
-
   const canvas = await html2canvas(card, {
     backgroundColor: null,
     useCORS: true,
     scale: 2,
     ...(fitted && { width: card.offsetWidth, height: card.offsetHeight }),
-    onclone: (_, clonedCard) => {
+    onclone: async (clonedDocument, clonedCard) => {
       clonedCard.setAttribute("data-wrapped-export", "")
+      settleCardClone(clonedCard)
       const layer = clonedCard.parentElement
       if (layer?.hasAttribute("data-carousel-layer")) {
         layer.style.transform = "none"
@@ -24,6 +21,10 @@ export async function downloadWrappedCard(card: HTMLElement, cardNumber: number,
           layer.parentElement?.style.setProperty("overflow", "visible")
         }
       }
+      await Promise.all([
+        clonedDocument.fonts.ready,
+        ...Array.from(clonedCard.querySelectorAll("img"), (image) => image.decode().catch(() => undefined)),
+      ])
       fitWrappedText(clonedCard)
     },
   })

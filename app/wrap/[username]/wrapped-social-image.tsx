@@ -25,23 +25,28 @@ async function loadFont(font: (typeof fontFiles)[number]) {
   return { name: 'Inter', data: await response.arrayBuffer(), weight: font.weight };
 }
 
-async function loadPng(url: URL) {
+async function loadImage(url: URL, type: 'image/png' | 'image/svg+xml') {
   try {
     const response = await fetch(url);
     if (!response.ok) return;
     const bytes = new Uint8Array(await response.arrayBuffer());
-    return 'data:image/png;base64,' + btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+    return `data:${type};base64,` + btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
   } catch {
     return undefined;
   }
 }
 
-let assets: Promise<{ fonts: Awaited<ReturnType<typeof loadFont>>[] | undefined; logo: string | undefined }> | undefined;
+let assets: Promise<{
+  fonts: Awaited<ReturnType<typeof loadFont>>[] | undefined;
+  logo: string | undefined;
+  githubMark: string | undefined;
+}> | undefined;
 function loadAssets() {
   return assets ??= Promise.all([
     Promise.all(fontFiles.map(loadFont)).catch(() => undefined),
-    loadPng(new URL('../../../public/logo.png', import.meta.url)),
-  ]).then(([fonts, logo]) => ({ fonts, logo }));
+    loadImage(new URL('../../../public/logo.png', import.meta.url), 'image/png'),
+    loadImage(new URL('../../../public/assets/github-mark.svg', import.meta.url), 'image/svg+xml'),
+  ]).then(([fonts, logo, githubMark]) => ({ fonts, logo, githubMark }));
 }
 
 const number = (n?: number) => typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('en-US') : '—';
@@ -120,7 +125,7 @@ export async function renderWrappedSocialImage(profile: string, size: { width: n
   const hasActivity = activity?.some(day => day.contributionCount > 0);
   const month = MONTH_NAMES.find(value => value.startsWith(stats?.seasonalData.peakMonth || '—'));
   const money = data?.gitMoney != null ? gitMoneyCurrency.format(data.gitMoney) : '—';
-  const { fonts, logo } = await imageAssets;
+  const { fonts, logo, githubMark } = await imageAssets;
 
   return new ImageResponse(
     <div style={{ width: '100%', height: '100%', display: 'flex', background: '#fff' }}>
@@ -131,9 +136,9 @@ export async function renderWrappedSocialImage(profile: string, size: { width: n
           <div style={{ ...cover, backgroundImage: 'radial-gradient(ellipse 545px 168px at 88% 106%, #2789af 0%, #353692 50%, transparent 100%)' }} />
           <div style={{ ...cover, backgroundImage: 'radial-gradient(ellipse 120px 145px at 2% 102%, #19a8c8 0%, #5841ab 56%, transparent 100%)' }} />
 
-          <div style={{ position: 'absolute', left: 54, top: 65, display: 'flex', width: 232, height: 232, border: '3px solid #eee', borderRadius: 116, backgroundColor: '#303034' }}>
-            <div style={{ position: 'absolute', left: 77, top: 46, display: 'flex', width: 72, height: 72, borderRadius: 36, backgroundColor: '#a7a8ac' }} />
-            <div style={{ position: 'absolute', left: 44, top: 121, display: 'flex', width: 138, height: 56, borderTopLeftRadius: 71, borderTopRightRadius: 71, backgroundColor: '#a7a8ac' }} />
+          <div style={{ position: 'absolute', left: 54, top: 65, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 232, height: 232, border: '3px solid #eee', borderRadius: 116, backgroundColor: '#303034' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain image elements. */}
+            {githubMark ? <img src={githubMark} alt="" width={172} height={172} style={{ backgroundColor: '#eee', borderRadius: 86 }} /> : <span style={{ color: '#eee', fontWeight: 900, fontSize: 64 }}>GH</span>}
           </div>
           <div style={{ position: 'absolute', left: 58, top: 303, display: 'flex', flexDirection: 'column', width: 265 }}>
             <div style={{ fontSize: name.length > 15 ? 30 : name.length > 8 ? 39 : 61, fontWeight: 900, color: '#b7e2f3', lineHeight: 1.08 }}>{clip(name, 21)}</div>

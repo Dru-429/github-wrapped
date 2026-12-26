@@ -2,7 +2,8 @@
   --number-highlight-accent: #b4a9ff;
   --number-highlight-glow:
     radial-gradient(ellipse 76% 33% at 50% 50%,
-      transparent 76%, #30264d 84%, #425b9d 90%, transparent 102%),
+      transparent 76%, #30264d 84%, #425b9d 90%, transparent 102%);
+  --number-highlight-outer-glow:
     radial-gradient(ellipse 91% 44% at 50% 50%,
       transparent 77%, #412784 84%, #6651c2 89%, #66a2b5 94%, #64883b 99%, transparent 108%),
     radial-gradient(ellipse 116% 53% at 50% 50%,

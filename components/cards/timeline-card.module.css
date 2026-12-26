@@ -62,6 +62,7 @@
 
 .fill {
   height: 100%;
+  transform-origin: left center;
   border-radius: inherit;
   background: linear-gradient(90deg, #8d75c1, #c7b7ff);
 }

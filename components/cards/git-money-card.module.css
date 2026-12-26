@@ -40,49 +40,9 @@
   font-weight: inherit;
 }
 
-.count {
-  display: none;
-}
-
 .subtitle {
   font-size: clamp(0.875rem, 6.5cqw, 1.625rem);
   font-weight: 850;
   line-height: 1.1;
   letter-spacing: -0.035em;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .eyebrow,
-  .subtitle {
-    animation: fade-in 200ms ease-out both;
-  }
-
-  .content[data-counting="true"] .finalAmount {
-    opacity: 0;
-  }
-
-  .content[data-counting="true"] .count {
-    display: block;
-  }
-
-  .content[data-counting="true"] .subtitle {
-    opacity: 0;
-    animation: none;
-  }
-}
-
-:global([data-wrapped-export]) .content .finalAmount,
-:global([data-wrapped-export]) .content .eyebrow,
-:global([data-wrapped-export]) .content .subtitle {
-  opacity: 1;
-  animation: none;
-}
-
-:global([data-wrapped-export]) .content .count {
-  display: none;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }

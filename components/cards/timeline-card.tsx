@@ -23,22 +23,22 @@ export function TimelineCard({ data }: { data: GitHubData }) {
     <HighlightCard mode="numberhighlight_4">
       <div className={styles.timeline}>
         <dl className={styles.summary}>
-          <dt className={styles.label}>Peak Month</dt>
-          <dd className={styles.value}>{MONTH_NAMES[peakMonthIndex] || seasonalData.peakMonth || "–"}</dd>
+          <dt data-card-part="label" className={styles.label}>Peak Month</dt>
+          <dd data-card-part="metric" className={styles.value}>{MONTH_NAMES[peakMonthIndex] || seasonalData.peakMonth || "–"}</dd>
           {peakMonthPercent !== null && (
-            <dd className={styles.description}>Almost <strong>{peakMonthPercent}%</strong> of total activity lies here.</dd>
+            <dd data-card-part="support" className={styles.description}>Almost <strong>{peakMonthPercent}%</strong> of total activity lies here.</dd>
           )}
         </dl>
 
         <ol className={styles.quarters} aria-label="Quarterly activity" role="list">
           {quarters.map(({ label, months, activity }) => (
-            <li key={label} className={styles.quarter}>
+            <li data-card-part="row" key={label} className={styles.quarter}>
               <div className={styles.quarterDetail}>
                 <span className={styles.quarterLabel}><strong>{label}</strong> {months}</span>
                 <strong className={styles.count}>{activity.toLocaleString()}</strong>
               </div>
               <div className={styles.track} aria-hidden="true">
-                <div className={styles.fill} style={{ width: `${(activity / Math.max(peakQuarterActivity, 1)) * 100}%` }} />
+                <div data-card-part="bar" className={styles.fill} style={{ width: `${(activity / Math.max(peakQuarterActivity, 1)) * 100}%` }} />
               </div>
             </li>
           ))}

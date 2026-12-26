@@ -1,0 +1,59 @@
+.digits {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.digits > span {
+  grid-area: 1 / 1;
+}
+
+.digits [data-card-digits] {
+  display: none;
+}
+
+.digits[data-card-count-running] [data-card-final] {
+  opacity: 0;
+}
+
+.digits[data-card-count-running] [data-card-digits] {
+  display: block;
+}
+
+.halo,
+.halo > div,
+.effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.halo {
+  z-index: -1;
+}
+
+.halo > div {
+  background: radial-gradient(ellipse 78% 45% at 10% 0%, color-mix(in srgb, var(--card-halo, #b8a5ed) 8%, transparent), transparent 70%);
+}
+
+.effects {
+  z-index: 2;
+}
+
+.effects > span {
+  position: absolute;
+  width: 1.2cqw;
+  aspect-ratio: 1;
+  opacity: 0;
+}
+
+.effects > span > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #e2f9ff, #b6a5f1 65%, #86c6d4);
+  clip-path: polygon(50% 0%, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0% 50%, 37% 36%);
+}
+
+.effects [data-card-sparkle="floating"] {
+  width: 2cqw;
+}

@@ -18,7 +18,7 @@ export function TopLanguagesCard({ data }: { data: GitHubData }) {
 
   return (
     <HighlightCard mode="rankedlist_4">
-      <h2 className={styles.heading}>Your top languages</h2>
+      <h2 data-card-part="title" className={styles.heading}>Your top languages</h2>
 
       {languages.length > 0 ? (
         <>
@@ -33,6 +33,7 @@ export function TopLanguagesCard({ data }: { data: GitHubData }) {
                 <div
                   key={name}
                   className={styles.cover}
+                  data-card-part="cover"
                   data-lettermark={name === "JavaScript" || name === "TypeScript" ? true : undefined}
                   data-ink={name === "React" ? "dark" : undefined}
                   style={{ "--cover-color": language?.bgcolor ?? fallbackColor } as CSSProperties}
@@ -49,7 +50,7 @@ export function TopLanguagesCard({ data }: { data: GitHubData }) {
 
           <ol className={styles.ranks}>
             {languages.map(({ name }, index) => (
-              <li key={name}>
+              <li data-card-part="row" key={name}>
                 <span className={styles.rank} aria-hidden="true">{index + 1}</span>
                 <span>{name}</span>
               </li>
@@ -57,7 +58,7 @@ export function TopLanguagesCard({ data }: { data: GitHubData }) {
           </ol>
         </>
       ) : (
-        <p className={styles.empty}>No languages recorded for {WRAPPED_YEAR} repository commits.</p>
+        <p data-card-part="support" className={styles.empty}>No languages recorded for {WRAPPED_YEAR} repository commits.</p>
       )}
     </HighlightCard>
   )

@@ -1,4 +1,4 @@
-import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "framer-motion"
+import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react"
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
 import type { MouseEvent, PointerEvent, RefObject } from "react"
 

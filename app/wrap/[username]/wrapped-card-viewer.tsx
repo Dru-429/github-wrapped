@@ -1,9 +1,10 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react"
-import { motion, useTransform, type MotionValue } from "framer-motion"
+import { motion, useTransform, type MotionValue } from "motion/react"
 import { ChevronLeft, ChevronRight, ChevronUp, Download, Share2, X } from "lucide-react"
+import { useWrappedCardAnimation } from "@/components/cards/card-animation"
 import { downloadWrappedCard } from "./wrapped-card-export"
 import { useCardAutoplay, useCardMotion } from "./wrapped-card-motion"
 import { WrappedMusicButton } from "./wrapped-music-button"
@@ -79,7 +80,10 @@ type ViewerProps = {
   onClose: () => void
 }
 
-export function CardLayer({ position, index, activeRef, children, preview = false, frameClassName = "" }: {
+export function CardLayer({ id, entered, position, index, activeRef, children, preview = false, frameClassName = "", motionEnabled = true }: {
+  id: string
+  entered: Set<string>
+  motionEnabled?: boolean
   position: MotionValue<number>
   index: number
   activeRef?: RefObject<HTMLDivElement | null>
@@ -87,6 +91,12 @@ export function CardLayer({ position, index, activeRef, children, preview = fals
   preview?: boolean
   frameClassName?: string
 }) {
+  const surface = useRef<HTMLDivElement>(null)
+  const setSurface = useCallback((node: HTMLDivElement | null) => {
+    surface.current = node
+    if (activeRef) activeRef.current = node
+  }, [activeRef])
+  useWrappedCardAnimation(surface, id, !!activeRef && motionEnabled, entered)
   const transform = useTransform(position, (value) => {
     const offset = index - value
     const scale = 1 - 0.06 * Math.min(1, Math.abs(offset))
@@ -103,7 +113,7 @@ export function CardLayer({ position, index, activeRef, children, preview = fals
       inert={!activeRef}
       data-carousel-layer
     >
-      <div className={preview ? styles.cardShadow : `${styles.card} ${styles.cardShadow} ${frameClassName}`} ref={activeRef} data-carousel-card={activeRef ? "" : undefined}>
+      <div className={preview ? styles.cardShadow : `${styles.card} ${styles.cardShadow} ${frameClassName}`} ref={setSurface} data-carousel-card={activeRef ? "" : undefined}>
         {children}
       </div>
     </motion.div>
@@ -116,6 +126,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, musicPlayin
   const cardRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLSpanElement>(null)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
+  const [entered] = useState(() => new Set<string>())
   const [viewed, setViewed] = useState(() => new Set([currentCard]))
   const [menuOpen, setMenuOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
@@ -268,7 +279,7 @@ export function WrappedCardViewer({ currentCard, shareCardId, cards, musicPlayin
             const slot = carousel.slotFor(index)
             if (Math.abs(slot - carousel.anchor) > 1 && index !== currentCard) return null
             return (
-              <CardLayer key={id} position={carousel.position} index={slot} activeRef={index === currentCard ? cardRef : undefined} frameClassName={frameClassName}>
+              <CardLayer key={id} id={id} entered={entered} position={carousel.position} index={slot} activeRef={index === currentCard ? cardRef : undefined} frameClassName={frameClassName}>
                 {content}
               </CardLayer>
             )
