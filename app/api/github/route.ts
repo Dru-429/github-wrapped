@@ -1,19 +1,20 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { fetchGitHubData } from "@/lib/github"
+import { NextResponse } from "next/server"
+import { fetchGitHubGeneration } from "@/lib/github"
+import { scheduleGitHubPersistence } from "@/lib/github-persistence"
+import { githubErrorResponse, readGitHubUsername } from "@/lib/github-route"
 
-export async function POST(request: NextRequest) {
+export const maxDuration = 60
+
+export async function POST(request: Request) {
+  const username = await readGitHubUsername(request)
+  if (!username) return NextResponse.json({ error: "A valid GitHub username or profile URL is required" }, { status: 400 })
+
   try {
-    const { username } = await request.json()
-
-    if (!username) {
-      return NextResponse.json({ error: "Username is required" }, { status: 400 })
-    }
-
-    const data = await fetchGitHubData(username)
-
-    return NextResponse.json(data)
+    const { data, githubId, snapshot } = await fetchGitHubGeneration(username)
+    const response = NextResponse.json(data)
+    scheduleGitHubPersistence(githubId, () => snapshot)
+    return response
   } catch (error) {
-    console.error("[v0] GitHub API error:", error)
-    return NextResponse.json({ error: "Failed to fetch GitHub data" }, { status: 500 })
+    return githubErrorResponse(error)
   }
 }

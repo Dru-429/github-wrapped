@@ -12,6 +12,6 @@ export function getPrisma(): PrismaClient {
   }
 
   return (globalForPrisma.wrappedStatsPrisma ??= new PrismaClient({
-    adapter: new PrismaPg({ connectionString }, { schema: "wrapped_stats" }),
+    adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: 7_000 }, { schema: "wrapped_stats" }),
   }))
 }
